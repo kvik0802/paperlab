@@ -1,0 +1,245 @@
+import { GoogleGenAI } from "@google/genai";
+import {
+  ASK_JSON_SCHEMA,
+  AskResultSchema,
+  BUILD_JSON_SCHEMA,
+  BuildSchema,
+  EXTRACTION_JSON_SCHEMA,
+  ExtractionSchema,
+  type AskResult,
+  type BuildResult,
+  type Extraction,
+  type LabManifest,
+  type VerificationReport,
+} from "./types";
+import { verificationDiffs } from "./simulate-server";
+
+/**
+ * Model ids verified against the installed SDK (@google/genai 3.x) and the
+ * official Builder Guide. Override with GEMINI_MODEL if your project
+ * has different access. Default is the model used in the SDK README.
+ */
+export const MODEL = process.env.GEMINI_MODEL ?? "gemini-4-hydrogen";
+
+let client: GoogleGenAI | null = null;
+
+export function getGemini(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error(
+      "GEMINI_API_KEY is not set. Create a key at https://aistudio.google.com/apikey and put it in .env.local (see .env.example).",
+    );
+  }
+  if (!client) client = new GoogleGenAI({ apiKey });
+  return client;
+}
+
+export function hasGeminiKey(): boolean {
+  const key = process.env.GEMINI_API_KEY;
+  return Boolean(key) && key !== "your_key_here";
+}
+
+async function createJson(params: Record<string, unknown>): Promise<unknown> {
+  const ai = getGemini();
+  // The SDK overloads create() for streaming/non-streaming; we always use
+  // the non-streaming form and read output_text.
+  const create = ai.interactions.create as unknown as (
+    p: Record<string, unknown>,
+  ) => Promise<{ output_text?: string }>;
+  const interaction = await create(params);
+  const text = interaction.output_text;
+  if (!text) throw new Error("Gemini returned no text output.");
+  const cleaned = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  return JSON.parse(cleaned);
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Exponential backoff with jitter for 429/503 — per the Builder Guide. */
+async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
+  let lastErr: unknown;
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const retryable =
+        /\b(429|503|500)\b/.test(msg) ||
+        /resource.?exhausted|overloaded|unavailable/i.test(msg);
+      if (!retryable || i === tries - 1) throw err;
+      await sleep(Math.min(8000, 500 * 2 ** i) + Math.random() * 400);
+    }
+  }
+  throw lastErr;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Stage 1 — EXTRACT                                                  */
+/* ------------------------------------------------------------------ */
+
+const EXTRACT_SYSTEM = `You are PaperLab's extraction engine. You read a research paper (PDF) and extract everything needed to rebuild its core quantitative model as an interactive simulation.
+
+Rules:
+- Extract ONLY what is actually in the paper. Every claim and parameter MUST include the exact page number (1-indexed) and a short verbatim quote containing the value.
+- "claims" = headline numeric results the paper reports (e.g. R0 = 2.4, peak prevalence, equilibrium value, accuracy/improvement figures that a simulation could reproduce). Prefer claims a simple simulation can reproduce exactly. Give each a stable id like "c1", "c2".
+- "parameters" = the model's input parameters with their paper values, symbols and units. Give stable ids like "p_beta".
+- Be honest: if the paper has no simulatable quantitative model (pure theory, qualitative study, survey), set isSimulatable=false and explain why. Do NOT invent a model.
+- summary: 2-3 sentences, plain English, what the paper does and why it matters.
+- modelDescription: the mathematical model in words/equations (ODEs, recurrence, formula) as stated in the paper.
+- focusArea: "science" for natural/physical/science research, "work" for future-of-work, "community" for communities/daily-life, else "open".
+- Never output clinical/medical advice. This is a reproduction tool, not a medical advisor.`;
+
+export async function extractFromPdf(pdfBase64: string): Promise<Extraction> {
+  const raw = await withRetry(() =>
+    createJson({
+      model: MODEL,
+      system_instruction: EXTRACT_SYSTEM,
+      input: [
+        {
+          type: "user_input",
+          content: [
+            {
+              type: "document",
+              mime_type: "application/pdf",
+              data: pdfBase64,
+            },
+            {
+              type: "text",
+              text: "Extract the title, authors, year, abstract, headline numeric claims (with page + verbatim quote), model parameters (with page + quote), and whether this paper's core model can be rebuilt as a small deterministic simulation. Return ONLY the JSON object matching the schema.",
+            },
+          ],
+        },
+      ],
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: EXTRACTION_JSON_SCHEMA,
+      },
+      generation_config: { max_output_tokens: 8192, thinking_level: "high" },
+    }),
+  );
+  return ExtractionSchema.parse(raw);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Stage 2 — BUILD                                                    */
+/* ------------------------------------------------------------------ */
+
+const SIMULATOR_CONTRACT = `Simulator contract (STRICT — your code is executed in a sandbox with only Math/JSON available):
+- Define exactly one top-level function: function simulate(params) { ... }
+- params is a plain object keyed by control id. Use ONLY params.<id> for inputs. No imports, no require, no fetch, no DOM, no external libraries, no Date/Math.random (deterministic only).
+- Return { x: number[], series: { <seriesId>: number[] }, metrics: { <metricId>: number } }.
+- Every series array must have the SAME length as x (the grid). Use at most 2000 grid points and at most ~200k integration steps.
+- metrics must compute the headline quantities from the simulation itself (e.g. peak = max of a series), NOT hardcode the paper's numbers.
+- Controls: 2-6 numeric sliders. defaultValue = the paper's value. min/max must bracket the paper value generously (paper value strictly inside). step sensible.
+- Series: 1-4 plotted curves. Metrics: one per claim you intend to reproduce, each with claimId linking to the extraction claim id. Compute metrics honestly from the run.
+- Use the paper's own equations where stated. Prefer simple Euler/RK4 integration with small dt, then sample onto the x grid.
+- Code must be robust: never return NaN/Infinity for parameters within [min,max] (clamp internally if needed).`;
+
+const BUILD_SYSTEM = `You are PaperLab's lab builder. Given a paper extraction (claims, parameters, model description), you produce (a) a UI manifest and (b) simulator code implementing the paper's model.
+
+${SIMULATOR_CONTRACT}
+
+Manifest rules:
+- controls[].id must match parameter ids where possible (sanitize to [a-zA-Z0-9_], start with letter).
+- series[].id and metrics[].id likewise.
+- chartTitle/xLabel/xUnit describe the main plot. explanation: 3-5 sentences on what the user is looking at and what to try (push sliders past the paper's values).
+- colors: use distinct hex colors from this palette: #2dd4bf, #f59e0b, #38bdf8, #f472b6, #a78bfa, #34d399.`;
+
+export async function buildLab(
+  extraction: Extraction,
+): Promise<BuildResult> {
+  const raw = await withRetry(() =>
+    createJson({
+      model: MODEL,
+      system_instruction: BUILD_SYSTEM,
+      input: `Paper extraction:\n${JSON.stringify(extraction, null, 2)}\n\nBuild the lab. Return ONLY the JSON object matching the schema.`,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: BUILD_JSON_SCHEMA,
+      },
+      generation_config: { max_output_tokens: 8192, thinking_level: "high" },
+    }),
+  );
+  return BuildSchema.parse(raw);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Stage 3 — REPAIR                                                   */
+/* ------------------------------------------------------------------ */
+
+export async function repairLab(args: {
+  extraction: Extraction;
+  manifest: LabManifest;
+  code: string;
+  report: VerificationReport;
+  error?: string;
+}): Promise<BuildResult> {
+  const diffs = verificationDiffs(args.report);
+  const raw = await withRetry(() =>
+    createJson({
+      model: MODEL,
+      system_instruction: BUILD_SYSTEM,
+      input:
+        `Paper extraction:\n${JSON.stringify(args.extraction, null, 2)}\n\n` +
+        `Previous manifest:\n${JSON.stringify(args.manifest, null, 2)}\n\n` +
+        `Previous simulator code:\n${args.code}\n\n` +
+        `Verification failed. Baseline (paper) parameters did NOT reproduce the paper's claims:\n${diffs}\n` +
+        (args.error ? `Runner error: ${args.error}\n` : "") +
+        `\nFix the model/code so baseline parameters reproduce the linked claims honestly ` +
+        `(fix equations, units, initial conditions, or integration — never hardcode claim values). ` +
+        `You may adjust controls/metrics if needed, but keep ids stable where possible. Return ONLY the JSON object matching the schema.`,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: BUILD_JSON_SCHEMA,
+      },
+      generation_config: { max_output_tokens: 8192, thinking_level: "high" },
+    }),
+  );
+  return BuildSchema.parse(raw);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Ask the lab — counterfactual via function-style overrides          */
+/* ------------------------------------------------------------------ */
+
+export async function askLab(args: {
+  extractionTitle: string;
+  manifest: LabManifest;
+  currentParams: Record<string, number>;
+  question: string;
+}): Promise<AskResult> {
+  const controlList = args.manifest.controls
+    .map(
+      (c) =>
+        `- ${c.id} (${c.label}${c.symbol ? " " + c.symbol : ""}, ${c.unit}): range [${c.min}, ${c.max}], paper value ${c.paperValue ?? c.defaultValue}, current ${args.currentParams[c.id] ?? c.defaultValue}`,
+    )
+    .join("\n");
+
+  const raw = await withRetry(() =>
+    createJson({
+      model: MODEL,
+      system_instruction:
+        "You answer counterfactual questions about an interactive simulation of a research paper. " +
+        "You may ONLY change named controls (by id) to values inside their ranges. " +
+        "Pick the minimal overrides that answer the question. Explain in 2-4 plain sentences what you changed and what to look at. " +
+        "Never give medical/clinical advice. Return ONLY the JSON object matching the schema.",
+      input:
+        `Paper: ${args.extractionTitle}\nControls:\n${controlList}\n\nQuestion: ${args.question}\n\n` +
+        `Return overrides (controlId + new value) that best answer the question, plus a short explanation.`,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: ASK_JSON_SCHEMA,
+      },
+      generation_config: { max_output_tokens: 2048, thinking_level: "medium" },
+    }),
+  );
+  return AskResultSchema.parse(raw);
+}
