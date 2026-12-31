@@ -19,7 +19,16 @@ import { verificationDiffs } from "./simulate-server";
  * official Builder Guide. Override with GEMINI_MODEL if your project
  * has different access. Default is the model used in the SDK README.
  */
-export const MODEL = process.env.GEMINI_MODEL ?? "gemini-4-hydrogen";
+export const MODEL = process.env.GEMINI_MODEL ?? "gemini-4-helium";
+
+/**
+ * Fast model for interactive calls (ask-the-lab). Probed live 2027-01-01:
+ * gemini-4-hydrogen ~109s, gemini-4-helium ~22s, gemini-3.5-flash-lite
+ * ~5s on a trivial structured prompt. Routing keeps the UI responsive
+ * while extraction/build keep the strong reasoning model.
+ */
+export const FAST_MODEL =
+  process.env.GEMINI_FAST_MODEL ?? "gemini-3.5-flash-lite";
 
 let client: GoogleGenAI | null = null;
 
@@ -42,11 +51,12 @@ export function hasGeminiKey(): boolean {
 async function createJson(params: Record<string, unknown>): Promise<unknown> {
   const ai = getGemini();
   // The SDK overloads create() for streaming/non-streaming; we always use
-  // the non-streaming form and read output_text.
-  const create = ai.interactions.create as unknown as (
-    p: Record<string, unknown>,
-  ) => Promise<{ output_text?: string }>;
-  const interaction = await create(params);
+  // the non-streaming form and read output_text. NOTE: call it as a method
+  // (never detach the function — it needs its `this` receiver internally).
+  const interactions = ai.interactions as unknown as {
+    create(p: Record<string, unknown>): Promise<{ output_text?: string }>;
+  };
+  const interaction = await interactions.create(params);
   const text = interaction.output_text;
   if (!text) throw new Error("Gemini returned no text output.");
   const cleaned = text
@@ -119,7 +129,7 @@ export async function extractFromPdf(pdfBase64: string): Promise<Extraction> {
         mime_type: "application/json",
         schema: EXTRACTION_JSON_SCHEMA,
       },
-      generation_config: { max_output_tokens: 8192, thinking_level: "high" },
+      generation_config: { max_output_tokens: 8192, thinking_level: "medium" },
     }),
   );
   return ExtractionSchema.parse(raw);
@@ -222,24 +232,32 @@ export async function askLab(args: {
     )
     .join("\n");
 
-  const raw = await withRetry(() =>
-    createJson({
-      model: MODEL,
-      system_instruction:
-        "You answer counterfactual questions about an interactive simulation of a research paper. " +
-        "You may ONLY change named controls (by id) to values inside their ranges. " +
-        "Pick the minimal overrides that answer the question. Explain in 2-4 plain sentences what you changed and what to look at. " +
-        "Never give medical/clinical advice. Return ONLY the JSON object matching the schema.",
-      input:
-        `Paper: ${args.extractionTitle}\nControls:\n${controlList}\n\nQuestion: ${args.question}\n\n` +
-        `Return overrides (controlId + new value) that best answer the question, plus a short explanation.`,
-      response_format: {
-        type: "text",
-        mime_type: "application/json",
-        schema: ASK_JSON_SCHEMA,
-      },
-      generation_config: { max_output_tokens: 2048, thinking_level: "medium" },
-    }),
-  );
+  const call = (model: string) =>
+    withRetry(() =>
+      createJson({
+        model,
+        system_instruction:
+          "You answer counterfactual questions about an interactive simulation of a research paper. " +
+          "You may ONLY change named controls (by id) to values inside their ranges. " +
+          "Pick the minimal overrides that answer the question. Explain in 2-4 plain sentences what you changed and what to look at. " +
+          "Never give medical/clinical advice. Return ONLY the JSON object matching the schema.",
+        input:
+          `Paper: ${args.extractionTitle}\nControls:\n${controlList}\n\nQuestion: ${args.question}\n\n` +
+          `Return overrides (controlId + new value) that best answer the question, plus a short explanation.`,
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: ASK_JSON_SCHEMA,
+        },
+        generation_config: { max_output_tokens: 2048, thinking_level: "low" },
+      }),
+    );
+
+  let raw: unknown;
+  try {
+    raw = await call(FAST_MODEL);
+  } catch {
+    raw = await call(MODEL);
+  }
   return AskResultSchema.parse(raw);
 }

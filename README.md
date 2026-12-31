@@ -130,7 +130,9 @@ src/
     simulate-server.ts node:vm sandbox runner + verification receipts
     simulate-client.ts output normalization (shared)
     seeds.ts           canonical gallery labs (hand-built simulators)
-    store.ts           in-memory lab store (seeds + generated cache)
+    store.ts           lab store — seeds + generated labs persisted to
+                       disk (.paperlab-labs/, gitignored) so API routes
+                       and pages share them across bundles/restarts
     arxiv.ts           arXiv id parsing + PDF fetch
   components/
     PaperForm.tsx      arXiv/PDF input + live SSE pipeline stepper

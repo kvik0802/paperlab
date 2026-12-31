@@ -33,7 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-300 text-zinc-950">
                 <FlaskConical className="h-4.5 w-4.5" />
               </span>
-              Paper<span className="text-teal-300">Lab</span>
+              <span>
+                Paper<span className="text-teal-300">Lab</span>
+              </span>
             </Link>
             <nav className="flex items-center gap-4 text-sm text-zinc-400">
               <Link href="/#how" className="hidden transition hover:text-zinc-100 sm:inline">
