@@ -12,6 +12,7 @@ import {
   Upload,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GuideBot, type BotMood } from "./GuideBot";
 
 interface StageLine {
   stage: string;
@@ -170,6 +171,18 @@ export function PaperForm() {
           >
             <Upload className="h-4 w-4" /> Upload PDF
           </button>
+        </div>
+
+        <div className="mb-4 border-b border-white/10 pb-4">
+          <GuideBot
+            compact
+            mood={(error ? "warning" : busy ? "thinking" : "idle") as BotMood}
+            message={
+              error ??
+              lines[lines.length - 1]?.message ??
+              "Paste an arXiv link or upload a PDF — I'll read it, rebuild its model as a lab, and prove it reproduces the paper's numbers."
+            }
+          />
         </div>
 
         <form onSubmit={submit} className="space-y-3">

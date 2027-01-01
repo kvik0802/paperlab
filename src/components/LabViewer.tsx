@@ -24,6 +24,7 @@ import { LabChart } from "./LabChart";
 import { PhasePlot } from "./PhasePlot";
 import { SweepExplorer } from "./SweepExplorer";
 import { TexText } from "./TexText";
+import { GuideBot, type BotMood } from "./GuideBot";
 import { cn, formatNumber } from "@/lib/utils";
 
 const FOCUS_LABEL: Record<string, string> = {
@@ -186,6 +187,51 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
     return m;
   }, [verification]);
 
+  // Guide character narration, derived from live lab state.
+  const guide = useMemo<{ mood: BotMood; message: string }>(() => {
+    if (error) {
+      return {
+        mood: "warning",
+        message: `Hmm, the simulator hit a snag: ${error.slice(0, 140)}`,
+      };
+    }
+    if (asking) {
+      return {
+        mood: "thinking",
+        message: "Thinking… I'll turn your question into new slider values and re-run the model.",
+      };
+    }
+    if (cfActive) {
+      return {
+        mood: "happy",
+        message: "Counterfactual computed! Solid = your what-if, dashed = your previous settings. Clear it to go back.",
+      };
+    }
+    if (differsFromPaper) {
+      return {
+        mood: "idle",
+        message:
+          "You've left the paper's values behind — dashed line shows the paper's own run for comparison. Hit “Paper values” to reset.",
+      };
+    }
+    if (verification && verification.total > 0) {
+      if (verification.passedCount === verification.total) {
+        return {
+          mood: "happy",
+          message: `Receipt is clean: ${verification.passedCount}/${verification.total} claims reproduced at the paper's own parameters. Now drag a slider past the paper!`,
+        };
+      }
+      return {
+        mood: "warning",
+        message: `${verification.passedCount}/${verification.total} claims reproduced. The receipt below flags the rest honestly — unverified is never hidden.`,
+      };
+    }
+    return {
+      mood: "idle",
+      message: "This lab is running at the paper's own values. Drag a slider and watch the model respond.",
+    };
+  }, [error, asking, cfActive, differsFromPaper, verification]);
+
   async function askLab(e: React.FormEvent) {
     e.preventDefault();
     if (!question.trim() || asking) return;
@@ -299,6 +345,10 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         {/* ---------- Controls column ---------- */}
         <aside className="space-y-5">
+          <section className="rounded-2xl border border-white/10 bg-[#101614] p-4">
+            <GuideBot mood={guide.mood} message={guide.message} compact />
+          </section>
+
           <section className="rounded-2xl border border-white/10 bg-[#101614] p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">

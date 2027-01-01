@@ -31,6 +31,32 @@ input[type="range"] {
   cursor: pointer;
 }
 
+/* GuideBot character animations */
+@keyframes bot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes bot-blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.08); }
+}
+@keyframes bot-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes bot-bubble {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.bot-bob { animation: bot-bob 3s ease-in-out infinite; }
+.bot-blink { transform-origin: center; transform-box: fill-box; animation: bot-blink 4.2s ease-in-out infinite; }
+.bot-wave { transform-origin: 15% 85%; transform-box: fill-box; animation: bot-wave 1.8s ease-in-out infinite; }
+.bot-bubble { animation: bot-bubble 3.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bot-bob, .bot-blink, .bot-wave, .bot-bubble { animation: none; }
+}
+
 details > summary {
   list-style: none;
 }
