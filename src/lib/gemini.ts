@@ -136,10 +136,13 @@ const EXTRACT_SYSTEM = `You are PaperLab's extraction engine. You read a researc
 Rules:
 - Extract ONLY what is actually in the paper. Every claim and parameter MUST include the exact page number (1-indexed) and a short verbatim quote containing the value.
 - "claims" = headline numeric results the paper reports that a FORWARD simulation at the paper's parameters would PREDICT (e.g. R0 = 2.4, peak prevalence, peak timing, equilibrium value, final size, relative comparisons between scenarios). Prefer claims a simple simulation can reproduce exactly. Give each a stable id like "c1", "c2".
-- Do NOT list fitted-parameter estimates, confidence/fit bounds, or calibration results (e.g. "best-fit attack rate between 0.16 and 0.20 vs ABM") as claims — those are inputs/estimation outputs, not predictions. Put fitted values in "parameters" instead. Every claim you list must be something a simulation could output.
+- Do NOT list fitted-parameter estimates, confidence/fit bounds, or calibration results (e.g. "best-fit attack rate between 0.16 and 0.20 vs ABM") as claims in a SIMULATION paper — those are inputs/estimation outputs, not predictions. Put fitted values in "parameters" instead. (In an EXPLORER paper, reported empirical numbers — including benchmark scores and bounds — ARE the claims.)
 - "parameters" = the model's input parameters with their paper values, symbols and units. Give stable ids like "p_beta".
 - PROCESS MODELS COUNT AS SIMULATABLE: a paper describing a stochastic or discrete process (an agent/system loop with rounds or steps, sampling or evaluation procedures, decision/acceptance rules, thresholds) can be rebuilt as a Monte Carlo process simulation: the simulator ticks rounds/steps, samples outcomes from the paper's stated rates or distributions, and applies the paper's stated rules. For such papers: parameters = the process's rates, thresholds, set sizes and rule constants; claims = reported outcome statistics (acceptance rates, rounds-to-outcome, final scores, per-round score tables); modelDescription = the step-by-step process rules. Give stochastic claims a generous tolerancePct (20-40) reflecting sampling noise.
-- Be honest: only if the paper has NEITHER a quantitative model NOR a quantified process (pure theory with no computable rules, qualitative study, survey) set isSimulatable=false and explain why. Do NOT invent a model.
+- Choose labKind:
+  - "simulation" — the paper has a quantitative model (equations/formulas) OR a quantified stochastic/discrete process (rounds, sampling, acceptance rules). Claims = quantities the model predicts; parameters = model inputs.
+  - "explorer" — the paper mainly REPORTS results without a generative model: empirical studies, benchmarks, measurements, theorem bounds/constants, surveys with statistics, system evaluations. Claims = key reported numbers (scores, measured values, bounds, counts); parameters = conditions, sample sizes, settings, constants. modelDescription = what was studied/measured and how, in words.
+  - ALWAYS extract numbers when the paper reports any. Set isSimulatable=false ONLY if the paper contains literally no numeric values at all (then claims and parameters will be empty). In doubt, choose "explorer". Do NOT invent a generative model for explorer papers.
 - summary: 2-3 sentences, plain English, what the paper does and why it matters.
 - modelDescription: the mathematical model in words/equations (ODEs, recurrence, formula) as stated in the paper.
 - focusArea: "science" for natural/physical/science research, "work" for future-of-work, "community" for communities/daily-life, else "open".
@@ -205,13 +208,28 @@ Manifest rules:
 - colors: use distinct hex colors from this palette: #2dd4bf, #f59e0b, #38bdf8, #f472b6, #a78bfa, #34d399.
 - Link a metric (with claimId) to EVERY extraction claim wherever the model can produce that quantity, even approximately. Never leave a claim unlinked without saying why in explanation.`;
 
+const BUILD_SYSTEM_EXPLORER = `You build an EXPLORER lab for a paper that reports empirical results without a generative model. The lab visualizes the paper's REPORTED numbers and lets users filter/scale them. Honesty is the whole point: never invent a mechanism the paper does not state.
+
+Simulator contract:
+- Define exactly one top-level function: function simulate(params) { ... } — pure, deterministic, no imports/network/DOM/Date/Math.random. Only Math/JSON available.
+- Embed the reported data INSIDE your code as a literal array, copying values ONLY from the extraction's claims and parameters (never invent numbers). Keep item labels/order sensible (e.g. as reported in the paper).
+- Return { x: number[], series: { <seriesId>: number[] }, metrics: { <metricId>: number } } with all series the same length as x. x is the item index (0..n-1) unless items have a natural numeric axis in the extraction.
+- Controls (2-4 sliders) must transform the reported data in transparent ways, e.g.: minimum-value threshold (items below it are scaled/filtered — but at the DEFAULT the series must reproduce reported values exactly), smoothing window (default 0 = no smoothing), scale factor (default 1). Defaults must all be identity/no-op so the baseline run equals the reported data.
+- Metrics: one per extraction claim, returning that claim's embedded reported value at baseline (this verifies faithful transcription — the receipt is a DATA-FIDELITY check, not model reproduction). Plus optionally summary metrics (mean/max/min/count) computed from the embedded data.
+- explanation (REQUIRED, plain honesty): state clearly that this paper reports no generative model, that the lab visualizes its reported results, and that the receipt checks transcription fidelity of the extracted numbers against the paper. Suggested explorations: threshold/smoothing/scale effects.
+- chartTitle must name what is plotted (e.g. "Reported benchmark scores by method"); xLabel e.g. "Result (as reported)".
+- Colors: use distinct hex colors from this palette: #2dd4bf, #f59e0b, #38bdf8, #f472b6, #a78bfa, #34d399.`;
+
 export async function buildLab(
   extraction: Extraction,
 ): Promise<BuildResult> {
   const raw = await withRetry(() =>
     createJson({
       model: MODEL,
-      system_instruction: BUILD_SYSTEM,
+      system_instruction:
+        extraction.labKind === "explorer"
+          ? BUILD_SYSTEM_EXPLORER
+          : BUILD_SYSTEM,
       input: `Paper extraction:\n${JSON.stringify(extraction, null, 2)}\n\nBuild the lab. Return ONLY the JSON object matching the schema.`,
       response_format: {
         type: "text",
@@ -239,7 +257,10 @@ export async function repairLab(args: {
   const raw = await withRetry(() =>
     createJson({
       model: MODEL,
-      system_instruction: BUILD_SYSTEM,
+      system_instruction:
+        args.extraction.labKind === "explorer"
+          ? BUILD_SYSTEM_EXPLORER
+          : BUILD_SYSTEM,
       input:
         `Paper extraction:\n${JSON.stringify(args.extraction, null, 2)}\n\n` +
         `Previous manifest:\n${JSON.stringify(args.manifest, null, 2)}\n\n` +

@@ -36,6 +36,7 @@ export const ExtractionSchema = z.object({
   focusArea: z
     .enum(["science", "work", "community", "open"])
     .default("science"),
+  labKind: z.enum(["simulation", "explorer"]).default("simulation"),
   isSimulatable: z.boolean(),
   notSimulatableReason: z.string().default(""),
   modelDescription: z.string().default(""),
@@ -184,6 +185,7 @@ export const EXTRACTION_JSON_SCHEMA = {
     abstract: { type: "string" },
     summary: { type: "string" },
     focusArea: { type: "string", enum: ["science", "work", "community", "open"] },
+    labKind: { type: "string", enum: ["simulation", "explorer"] },
     isSimulatable: { type: "boolean" },
     notSimulatableReason: { type: "string" },
     modelDescription: { type: "string" },

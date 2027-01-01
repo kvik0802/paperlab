@@ -158,10 +158,17 @@ scripts/verify-seeds.ts  seed reproduction check (tsx)
 - The three gallery labs are hand-built canonical models, clearly
   labelled "Canonical model lab" in the UI; all other labs are
   Gemini-generated at runtime from the submitted paper.
-- PaperLab reproduces *simple deterministic core models* (ODEs,
-  recurrences, closed-form curves). Papers needing stochastic,
-  agent-based, or large-scale simulation may extract as
-  non-simulatable or verify partially — the receipt says so honestly.
+- **Every paper with reported numbers becomes a lab.** Papers with a
+  quantitative model or a quantified process (agent loops, sampling +
+  acceptance rules) become **simulation labs** — Monte Carlo process
+  simulations included, with seeded PRNGs and sampling-noise
+  tolerances. Papers that only *report* results (empirical studies,
+  benchmarks, surveys) become **Results Explorer labs**, clearly
+  labelled in the UI: they embed the paper's reported values and let
+  users filter/scale them, and their receipt checks transcription
+  fidelity rather than model reproduction. Only a paper with
+  literally no numeric content gets an explanation instead of a lab.
+  Partial reproductions are shown honestly on the receipt either way.
 - Free-tier Gemini responses may be used by Google to improve its
   products; PaperLab sends only the paper PDF the user provided.
 - Generated simulator code is untrusted by design and only ever runs

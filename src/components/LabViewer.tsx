@@ -294,6 +294,11 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
           <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-zinc-300">
             {FOCUS_LABEL[lab.extraction.focusArea] ?? "Open build"}
           </span>
+          {lab.extraction.labKind === "explorer" && (
+            <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 font-medium text-amber-200">
+              Results explorer — no generative model in paper
+            </span>
+          )}
           {verification && (
             <span
               className={cn(
@@ -669,9 +674,9 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
                 </span>
               </div>
               <p className="mb-4 text-xs leading-relaxed text-zinc-500">
-                The simulator above, run at the paper&apos;s own parameter values,
-                checked against the numbers the paper itself reports. Unverified
-                claims are flagged — never hidden.
+                {lab.extraction.labKind === "explorer"
+                  ? "This paper reports results rather than a generative model, so this receipt checks data fidelity: the values embedded in the lab above, transcribed exactly from the extraction, checked against the numbers the paper itself reports. Unverified claims are flagged — never hidden."
+                  : "The simulator above, run at the paper's own parameter values, checked against the numbers the paper itself reports. Unverified claims are flagged — never hidden."}
               </p>
               <ul className="divide-y divide-white/5">
                 {verification.rows.map((r) => {

@@ -82,6 +82,17 @@ gate with revert-on-reject. Caveat: Flash extraction is conservative
 quota reset for the richer claim set (1/4 acceptance, per-round
 table, model-solved counts, loss trajectory).
 
+## Universal extraction (explorer labs) — arXiv:1708.05296 A Survey of Parallel A*
+
+Pure survey (718KB), previously would have been declined. Now:
+extract → `labKind: "explorer"`, build explorer lab embedding the
+reported value (sequential A* avg runtime 52.3s, p.14), identity-at-
+default controls (scale/threshold), explanation states plainly that
+the paper has no generative model and the receipt checks
+transcription fidelity. **1/1, 104s** (Flash fallback; Helium would
+extract more of the survey's tables). Only papers with literally
+zero numeric content now get no lab.
+
 ## ⚠️ Free-tier daily quota (critical constraint)
 
 Helium free tier: **20 requests/day** (error: "limit: 20 requests per

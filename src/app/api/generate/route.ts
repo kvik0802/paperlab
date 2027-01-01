@@ -138,12 +138,16 @@ export async function POST(request: Request) {
       send({ stage: "extracting", message: "Gemini is reading the paper — extracting claims and parameters with page citations…" });
       const extraction = await extractFromPdf(pdfBase64);
 
-      if (!extraction.isSimulatable) {
+      // Universal extraction: any paper with reported numbers becomes a
+      // lab — a simulation if it has a model/process, otherwise an
+      // explorer over its reported results. Only a paper with literally
+      // no numeric content (no claims AND no parameters) cannot be labbed.
+      if (extraction.claims.length === 0 && extraction.parameters.length === 0) {
         send({
           stage: "error",
           message:
             extraction.notSimulatableReason ||
-            `"${extraction.title}" doesn't appear to contain a quantitative model PaperLab can rebuild. Try a paper with equations, parameters and reported numeric results.`,
+            `"${extraction.title}" doesn't appear to contain any reported numeric results PaperLab can extract. Try a paper with measurements, benchmarks, equations, or other reported quantities.`,
         });
         return;
       }

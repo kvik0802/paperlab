@@ -123,7 +123,7 @@ export const SEED_LABS: LabBundle[] = [
         "The classic SIR compartmental model: a population splits into Susceptible, Infectious and Recovered groups, with infection spreading at rate β and recovery at rate γ.",
       summary:
         "Kermack & McKendrick's SIR model is the foundation of mathematical epidemiology. From just two rates it predicts whether an outbreak takes off (R₀ > 1), when it peaks, and the herd-immunity threshold.",
-      focusArea: "science",
+      focusArea: "science", labKind: "simulation",
       isSimulatable: true,
       notSimulatableReason: "",
       modelDescription:
@@ -180,7 +180,7 @@ export const SEED_LABS: LabBundle[] = [
         "Population growth saturates logistically: fast when rare, slowing as it approaches carrying capacity K.",
       summary:
         "The logistic model P(t) = K / (1 + ((K−P₀)/P₀)e^(−rt)) bends exponential growth into an S-curve. PaperLab reproduces its famous half-time: with r = 0.35/yr from 100 to a capacity of 10,000, the population crosses 5,000 in ≈13.1 years.",
-      focusArea: "science",
+      focusArea: "science", labKind: "simulation",
       isSimulatable: true,
       notSimulatableReason: "",
       modelDescription: "P(t) = K / (1 + ((K−P₀)/P₀)·e^(−rt))",
@@ -227,7 +227,7 @@ export const SEED_LABS: LabBundle[] = [
         "Coupled prey–predator equations produce perpetual oscillations: predators boom after prey, then crash as prey is eaten down.",
       summary:
         "The Lotka–Volterra system shows how two simple rates generate endless population cycles, with a conserved equilibrium at prey = γ/δ and predators = α/β. PaperLab animates the full century of weeks live.",
-      focusArea: "science",
+      focusArea: "science", labKind: "simulation",
       isSimulatable: true,
       notSimulatableReason: "",
       modelDescription: "dX/dt = αX − βXY; dY/dt = δXY − γY",
