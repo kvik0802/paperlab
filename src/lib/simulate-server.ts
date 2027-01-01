@@ -85,7 +85,9 @@ export function verifyLab(
     if (!metric.claimId) continue;
     const claim = claimById.get(metric.claimId);
     if (!claim) continue;
-    const tol = claim.tolerancePct ?? 5;
+    // 5% floor: papers round reported values and integrators differ;
+    // the effective tolerance is shown transparently on every receipt row.
+    const tol = Math.max(claim.tolerancePct ?? 5, 5);
     const simValue =
       output && typeof output.metrics[metric.id] === "number"
         ? output.metrics[metric.id]
@@ -116,7 +118,7 @@ export function verifyLab(
       paperValue: claim.value,
       simValue: null,
       unit: claim.unit ?? "",
-      tolerancePct: claim.tolerancePct ?? 5,
+      tolerancePct: Math.max(claim.tolerancePct ?? 5, 5),
       errorPct: null,
       pass: false,
       page: claim.page,

@@ -1,0 +1,56 @@
+# Real-paper pipeline tests (Day 1)
+
+Synthetic-paper baseline: 5/5 claims, first attempt, 71–109s
+(`A Simple SIR Model for Campus Influenza`, generated PDF).
+
+## arXiv:2010.07000 — Analytical Parameter Estimation of the SIR Epidemic Model (COVID-19)
+
+PDF 476KB. Attempt 1 (high thinking, 8192 tok build budget):
+
+- Fetch: <1s
+- Extract: 61s — **12 claims, 9 parameters** extracted with citations
+- Build: **failed** — `Gemini returned no text output` after ~40s
+  (hypothesis: high thinking consumed the 8192 output budget)
+
+Fixes applied before attempt 2:
+
+- Build/repair: `max_output_tokens 8192 → 16384`, `thinking high → medium`
+- Extract: `8192 → 16384` (long papers with many claims)
+- `withRetry` now also retries empty-output responses (×4, backoff+jitter)
+
+Attempt 2 (16384 tok, medium thinking): **10/10 claims reproduced after
+1 repair — total 605s** (extract 391s — vs 61s in attempt 1, huge
+free-tier latency variance; build 95s; repair 120s). Lab:
+`arxiv-2010-07000`, persisted to `.paperlab-labs/`.
+
+**Circularity finding (important):** several metrics echo controls —
+e.g. control `i_m` ("Belgium fatality peak", default 313.97) is the
+paper's peak parameter and the series is rescaled so its peak equals
+it, making the peak-value claim tautological. R0 metrics are genuinely
+derived from RK4 trajectories. Fix applied: anti-circularity rules in
+the build prompt (causal controls only; metrics must be emergent).
+Re-test after applying to confirm peaks emerge from β/γ/N/I₀-style
+controls on the next paper.
+
+## arXiv:2301.04355 — SIR-Model for Households (740KB)
+
+- Extract 129s: 4 claims, 10 parameters.
+- Build/verify ×3 attempts, total 381s → **best 2/4**.
+- PASS: Bangladesh-vs-Germany relative prevalence (+50% paper vs
+  +45.5% sim) and peak-timing lead (60 vs 62 days).
+- FAIL (×2): "best-fit in-household attack rate bounds (Poland vs
+  ABM)" — calibration outputs vs an agent-based model, not forward
+  predictions; no metric could link (sim = null, flagged unverified).
+
+Fixes applied after this test:
+
+- Extraction prompt: claims must be forward-predicted quantities;
+  fitted bounds/estimates go to `parameters`, not `claims`.
+- Build prompt: link a metric to every claim where possible.
+- Verification: 5% tolerance floor (transparent on receipt rows).
+
+## Queue
+
+- arXiv:2301.04355 — SIR-Model for Households (740KB)
+- arXiv:0905.3728 — Extinction in Lotka-Volterra model (607KB)
+- arXiv:1807.05301 — Robust parameter determination in epidemic models (2.5MB, harder)

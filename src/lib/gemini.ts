@@ -56,9 +56,17 @@ async function createJson(params: Record<string, unknown>): Promise<unknown> {
   const interactions = ai.interactions as unknown as {
     create(p: Record<string, unknown>): Promise<{ output_text?: string }>;
   };
+  const started = Date.now();
   const interaction = await interactions.create(params);
+  const elapsed = Date.now() - started;
   const text = interaction.output_text;
-  if (!text) throw new Error("Gemini returned no text output.");
+  console.log(
+    `[gemini] model=${String(params.model ?? "?")} ${elapsed}ms out=${text ? text.length : 0}chars`,
+  );
+  if (!text)
+    throw new Error(
+      "Gemini returned no text output (possibly truncated at the token limit).",
+    );
   const cleaned = text
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
@@ -79,7 +87,7 @@ async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
       const msg = err instanceof Error ? err.message : String(err);
       const retryable =
         /\b(429|503|500)\b/.test(msg) ||
-        /resource.?exhausted|overloaded|unavailable/i.test(msg);
+        /resource.?exhausted|overloaded|unavailable|no text output/i.test(msg);
       if (!retryable || i === tries - 1) throw err;
       await sleep(Math.min(8000, 500 * 2 ** i) + Math.random() * 400);
     }
@@ -95,7 +103,8 @@ const EXTRACT_SYSTEM = `You are PaperLab's extraction engine. You read a researc
 
 Rules:
 - Extract ONLY what is actually in the paper. Every claim and parameter MUST include the exact page number (1-indexed) and a short verbatim quote containing the value.
-- "claims" = headline numeric results the paper reports (e.g. R0 = 2.4, peak prevalence, equilibrium value, accuracy/improvement figures that a simulation could reproduce). Prefer claims a simple simulation can reproduce exactly. Give each a stable id like "c1", "c2".
+- "claims" = headline numeric results the paper reports that a FORWARD simulation at the paper's parameters would PREDICT (e.g. R0 = 2.4, peak prevalence, peak timing, equilibrium value, final size, relative comparisons between scenarios). Prefer claims a simple simulation can reproduce exactly. Give each a stable id like "c1", "c2".
+- Do NOT list fitted-parameter estimates, confidence/fit bounds, or calibration results (e.g. "best-fit attack rate between 0.16 and 0.20 vs ABM") as claims — those are inputs/estimation outputs, not predictions. Put fitted values in "parameters" instead. Every claim you list must be something a simulation could output.
 - "parameters" = the model's input parameters with their paper values, symbols and units. Give stable ids like "p_beta".
 - Be honest: if the paper has no simulatable quantitative model (pure theory, qualitative study, survey), set isSimulatable=false and explain why. Do NOT invent a model.
 - summary: 2-3 sentences, plain English, what the paper does and why it matters.
@@ -129,7 +138,7 @@ export async function extractFromPdf(pdfBase64: string): Promise<Extraction> {
         mime_type: "application/json",
         schema: EXTRACTION_JSON_SCHEMA,
       },
-      generation_config: { max_output_tokens: 8192, thinking_level: "medium" },
+      generation_config: { max_output_tokens: 16384, thinking_level: "medium" },
     }),
   );
   return ExtractionSchema.parse(raw);
@@ -145,6 +154,7 @@ const SIMULATOR_CONTRACT = `Simulator contract (STRICT — your code is executed
 - Return { x: number[], series: { <seriesId>: number[] }, metrics: { <metricId>: number } }.
 - Every series array must have the SAME length as x (the grid). Use at most 2000 grid points and at most ~200k integration steps.
 - metrics must compute the headline quantities from the simulation itself (e.g. peak = max of a series), NOT hardcode the paper's numbers.
+- ANTI-CIRCULARITY (important): controls must be CAUSAL model parameters (rates, initial conditions, capacities, population sizes) — NEVER a control whose default value equals the quantity a linked claim/metric reports (e.g. do not expose "peak prevalence" as a slider defaulting to the paper's peak, and do not rescale a series so its peak identically equals a control). Every linked metric must be an EMERGENT output of the trajectory (computed from the simulated series/state), so that reproducing the paper's claim is a real check, not an echo. If the paper parameterizes by peak observables, still choose causal controls (e.g. transmission/recovery rates, N, I0) and let peaks emerge.
 - Controls: 2-6 numeric sliders. defaultValue = the paper's value. min/max must bracket the paper value generously (paper value strictly inside). step sensible.
 - Series: 1-4 plotted curves. Metrics: one per claim you intend to reproduce, each with claimId linking to the extraction claim id. Compute metrics honestly from the run.
 - Use the paper's own equations where stated. Prefer simple Euler/RK4 integration with small dt, then sample onto the x grid.
@@ -158,7 +168,8 @@ Manifest rules:
 - controls[].id must match parameter ids where possible (sanitize to [a-zA-Z0-9_], start with letter).
 - series[].id and metrics[].id likewise.
 - chartTitle/xLabel/xUnit describe the main plot. explanation: 3-5 sentences on what the user is looking at and what to try (push sliders past the paper's values).
-- colors: use distinct hex colors from this palette: #2dd4bf, #f59e0b, #38bdf8, #f472b6, #a78bfa, #34d399.`;
+- colors: use distinct hex colors from this palette: #2dd4bf, #f59e0b, #38bdf8, #f472b6, #a78bfa, #34d399.
+- Link a metric (with claimId) to EVERY extraction claim wherever the model can produce that quantity, even approximately. Never leave a claim unlinked without saying why in explanation.`;
 
 export async function buildLab(
   extraction: Extraction,
@@ -173,7 +184,7 @@ export async function buildLab(
         mime_type: "application/json",
         schema: BUILD_JSON_SCHEMA,
       },
-      generation_config: { max_output_tokens: 8192, thinking_level: "high" },
+      generation_config: { max_output_tokens: 16384, thinking_level: "medium" },
     }),
   );
   return BuildSchema.parse(raw);
@@ -209,7 +220,7 @@ export async function repairLab(args: {
         mime_type: "application/json",
         schema: BUILD_JSON_SCHEMA,
       },
-      generation_config: { max_output_tokens: 8192, thinking_level: "high" },
+      generation_config: { max_output_tokens: 16384, thinking_level: "medium" },
     }),
   );
   return BuildSchema.parse(raw);
