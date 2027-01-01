@@ -93,6 +93,21 @@ transcription fidelity. **1/1, 104s** (Flash fallback; Helium would
 extract more of the survey's tables). Only papers with literally
 zero numeric content now get no lab.
 
+## Explorer chart defects found + fixed (AIRA supplementary index)
+
+User-generated lab from `00_AIRA_Supplementary_Index.pdf` (via UI)
+exposed two honesty bugs: (1) one smoothed curve joining
+heterogeneous quantities (validation % → holdout % → test % → mean
+reward 1.36) crashing to 0 — categorical indexes must not be
+connected; (2) ask-the-lab returned zero overrides ("cannot achieve
+this") but the UI celebrated it as a computed counterfactual.
+Fixes: manifest `chartKind` (`line` only for ordered numeric axes
+with a single unit family; `points` = discrete markers otherwise),
+explorer prompt now enforces one-quantity-per-series, and
+zero-override answers render an amber "Cannot answer from this lab"
+panel + warning guide-bot state. Regenerated lab `upload-496487e8`:
+points mode, accuracies-only series, 4/4 fidelity, 93s.
+
 ## ⚠️ Free-tier daily quota (critical constraint)
 
 Helium free tier: **20 requests/day** (error: "limit: 20 requests per
