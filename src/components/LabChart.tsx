@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import type { LabManifest, SimulateOutput } from "@/lib/types";
+import { formatNumber } from "@/lib/utils";
 
 const PALETTE = ["#2dd4bf", "#f59e0b", "#38bdf8", "#f472b6", "#a78bfa", "#34d399"];
 
@@ -75,6 +76,7 @@ export function LabChart({
             dataKey="x"
             type="number"
             domain={["dataMin", "dataMax"]}
+            tickFormatter={(v: number) => formatNumber(v, 3)}
             tick={{ fill: "#a1a1aa", fontSize: 12 }}
             tickLine={false}
             axisLine={{ stroke: "rgba(255,255,255,0.15)" }}

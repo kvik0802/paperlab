@@ -226,7 +226,10 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
       if (verification.passedCount === verification.total) {
         return {
           mood: "happy",
-          message: `Receipt is clean: ${verification.passedCount}/${verification.total} claims reproduced at the paper's own parameters. Now drag a slider past the paper!`,
+          message:
+            lab.extraction.labKind === "explorer"
+              ? `Fidelity clean: ${verification.passedCount}/${verification.total} reported values verified against the paper. Drag the sliders to explore the reported results!`
+              : `Receipt is clean: ${verification.passedCount}/${verification.total} claims reproduced at the paper's own parameters. Now drag a slider past the paper!`,
         };
       }
       return {
@@ -238,7 +241,7 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
       mood: "idle",
       message: "This lab is running at the paper's own values. Drag a slider and watch the model respond.",
     };
-  }, [error, asking, cfUnanswerable, cfActive, differsFromPaper, verification]);
+  }, [error, asking, cfUnanswerable, cfActive, differsFromPaper, verification, lab]);
 
   async function askLab(e: React.FormEvent) {
     e.preventDefault();

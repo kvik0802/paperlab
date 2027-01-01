@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import type { LabManifest, SimulateOutput } from "@/lib/types";
+import { formatNumber } from "@/lib/utils";
 
 
 const PALETTE = ["#2dd4bf", "#f59e0b", "#38bdf8", "#f472b6", "#a78bfa", "#34d399"];
@@ -53,8 +54,13 @@ export function PhasePlot({
     const xs = output.series[xSeries.id];
     const ys = output.series[ySeries.id];
     const n = Math.min(xs.length, ys.length);
-    return Array.from({ length: n }, (_, i) => ({ x: xs[i], y: ys[i] }));
-  }, [output, xSeries, ySeries]);
+    const head = Math.max(0, Math.min(n - 1, Math.round(playFrac * (n - 1))));
+    return Array.from({ length: n }, (_, i) => ({
+      x: xs[i],
+      y: ys[i],
+      yTrail: i <= head ? ys[i] : null,
+    }));
+  }, [output, xSeries, ySeries, playFrac]);
 
   const selectClass =
     "rounded-lg border border-white/10 bg-black/40 px-2 py-1.5 text-xs text-zinc-200 focus:border-teal-300/50 focus:outline-none";
@@ -76,7 +82,6 @@ export function PhasePlot({
       ? Math.max(0, Math.min(data.length - 1, Math.round(playFrac * (data.length - 1))))
       : 0;
   const head = data[headIdx];
-  const trail = data.slice(0, headIdx + 1);
 
   return (
     <div>
@@ -117,6 +122,8 @@ export function PhasePlot({
               dataKey="x"
               type="number"
               domain={["dataMin", "dataMax"]}
+              tickCount={5}
+              tickFormatter={(v: number) => formatNumber(v, 3)}
               tick={{ fill: "#a1a1aa", fontSize: 12 }}
               tickLine={false}
               axisLine={{ stroke: "rgba(255,255,255,0.15)" }}
@@ -132,17 +139,12 @@ export function PhasePlot({
               dataKey="y"
               type="number"
               domain={["dataMin", "dataMax"]}
+              tickCount={5}
+              tickFormatter={(v: number) => formatNumber(v, 3)}
               tick={{ fill: "#a1a1aa", fontSize: 12 }}
               tickLine={false}
               axisLine={false}
-              width={64}
-              label={{
-                value: ySeries.label + (ySeries.unit ? ` (${ySeries.unit})` : ""),
-                angle: -90,
-                position: "insideLeft",
-                fill: "#a1a1aa",
-                fontSize: 12,
-              }}
+              width={56}
             />
             <Tooltip
               contentStyle={{
@@ -169,19 +171,17 @@ export function PhasePlot({
               dot={false}
               isAnimationActive={false}
             />
-            {trail.length > 1 && (
-              <Line
-                type="monotone"
-                data={trail}
-                dataKey="y"
-                name="elapsed"
-                stroke={stroke}
-                strokeWidth={3}
-                dot={false}
-                isAnimationActive={false}
-                legendType="none"
-              />
-            )}
+            <Line
+              type="monotone"
+              dataKey="yTrail"
+              name="elapsed"
+              stroke={stroke}
+              strokeWidth={3}
+              dot={false}
+              connectNulls={false}
+              isAnimationActive={false}
+              legendType="none"
+            />
             {head && (
               <ReferenceDot
                 x={head.x}

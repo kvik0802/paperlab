@@ -15,20 +15,23 @@ import { Loader2, Play } from "lucide-react";
 import type { Claim, LabManifest, Params, SimulateOutput } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
 
-const SWEEP_POINTS = 25;
+const SWEEP_POINTS = 19;
 
 type RunFn = (code: string, params: Params) => Promise<SimulateOutput>;
 
-interface SweepPoint {
+interface SweepRow {
   v: number;
-  m: number | null;
+  values: Record<string, number | null>;
 }
 
 /**
  * Parameter sweep explorer: holds all controls at paper values, sweeps
- * ONE control across its full range, and plots a chosen metric. This
- * reveals the outcome landscape — thresholds and cliffs (e.g. R₀ = 1)
- * that a single time-series curve cannot show.
+ * ONE control across its full range, and plots a chosen metric. One
+ * sweep pass runs the simulator 25 times and records EVERY metric, so
+ * switching the outcome metric is instant. After the pass we auto-pick
+ * the most responsive metric (highest coefficient of variation) —
+ * flat outcomes (e.g. an equilibrium that doesn't depend on the swept
+ * control) are never the default view.
  */
 export function SweepExplorer({
   manifest,
@@ -46,15 +49,16 @@ export function SweepExplorer({
   const controls = manifest.controls;
   const metrics = manifest.metrics;
 
-  const firstMetricWithClaim =
-    metrics.find((m) => m.claimId) ?? metrics[0];
-
   const [controlId, setControlId] = useState(controls[0]?.id ?? "");
-  const [metricId, setMetricId] = useState(firstMetricWithClaim?.id ?? "");
-  const [points, setPoints] = useState<SweepPoint[]>([]);
+  const [metricId, setMetricId] = useState(
+    metrics.find((m) => m.claimId)?.id ?? metrics[0]?.id ?? "",
+  );
+  const [rows, setRows] = useState<SweepRow[]>([]);
   const [status, setStatus] = useState<"idle" | "running" | "done" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const runSeq = useRef(0);
+  const metricTouched = useRef(false);
+  const [metricTouchedUi, setMetricTouchedUi] = useState(false);
 
   const control = controls.find((c) => c.id === controlId) ?? controls[0];
   const metric = metrics.find((m) => m.id === metricId) ?? metrics[0];
@@ -64,37 +68,70 @@ export function SweepExplorer({
   }, [metric, claims]);
 
   const runSweep = useCallback(async () => {
-    if (!control || !metric) return;
+    if (!control) return;
     const seq = ++runSeq.current;
     setStatus("running");
     setError(null);
-    const collected: SweepPoint[] = [];
+    const collected: SweepRow[] = [];
     try {
       for (let i = 0; i < SWEEP_POINTS; i++) {
         if (runSeq.current !== seq) return; // superseded
         const v = control.min + ((control.max - control.min) * i) / (SWEEP_POINTS - 1);
         const out = await run(simulatorCode, { ...paperParams, [control.id]: v });
-        const m = out.metrics[metric.id];
-        collected.push({ v, m: typeof m === "number" && Number.isFinite(m) ? m : null });
-        if (runSeq.current === seq) setPoints([...collected]);
+        const values: Record<string, number | null> = {};
+        for (const m of metrics) {
+          const val = out.metrics[m.id];
+          values[m.id] = typeof val === "number" && Number.isFinite(val) ? val : null;
+        }
+        collected.push({ v, values });
+        if (runSeq.current === seq) setRows([...collected]);
       }
-      if (runSeq.current === seq) setStatus("done");
+      if (runSeq.current !== seq) return;
+      // Auto-pick the most responsive metric (max coefficient of variation)
+      // unless the user already picked one manually.
+      if (!metricTouched.current && collected.length > 1) {
+        let bestId: string | null = null;
+        let bestCv = -1;
+        for (const m of metrics) {
+          const vals = collected
+            .map((r) => r.values[m.id])
+            .filter((x): x is number => x !== null);
+          if (vals.length < 2) continue;
+          const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+          if (mean === 0) continue;
+          const variance =
+            vals.reduce((a, b) => a + (b - mean) * (b - mean), 0) / vals.length;
+          const cv = Math.sqrt(variance) / Math.abs(mean);
+          if (cv > bestCv) {
+            bestCv = cv;
+            bestId = m.id;
+          }
+        }
+        if (bestId) setMetricId(bestId);
+      }
+      setStatus("done");
     } catch (err) {
       if (runSeq.current === seq) {
         setStatus("error");
         setError(err instanceof Error ? err.message : String(err));
       }
     }
-  }, [control, metric, paperParams, run, simulatorCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [control?.id, paperParams, run, simulatorCode]);
 
-  // Auto-run when axes change (deferred to next frame; runSeq supersession
-  // cancels stale sweeps if the user switches axes mid-run).
+  // Auto-run when the swept control changes (deferred to next frame;
+  // runSeq supersession cancels stale sweeps mid-run).
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       void runSweep();
     });
     return () => cancelAnimationFrame(raf);
   }, [runSweep]);
+
+  const points = useMemo(
+    () => rows.map((r) => ({ v: r.v, m: metric ? r.values[metric.id] : null })),
+    [rows, metric],
+  );
 
   const selectClass =
     "rounded-lg border border-white/10 bg-black/40 px-2 py-1.5 text-xs text-zinc-200 focus:border-teal-300/50 focus:outline-none";
@@ -120,7 +157,11 @@ export function SweepExplorer({
         <select
           className={selectClass}
           value={control.id}
-          onChange={(e) => setControlId(e.target.value)}
+          onChange={(e) => {
+            metricTouched.current = false;
+            setMetricTouchedUi(false);
+            setControlId(e.target.value);
+          }}
           aria-label="Sweep control"
         >
           {controls.map((c) => (
@@ -133,7 +174,11 @@ export function SweepExplorer({
         <select
           className={selectClass}
           value={metric.id}
-          onChange={(e) => setMetricId(e.target.value)}
+          onChange={(e) => {
+            metricTouched.current = true;
+            setMetricTouchedUi(true);
+            setMetricId(e.target.value);
+          }}
           aria-label="Sweep metric"
         >
           {metrics.map((m) => (
@@ -172,6 +217,8 @@ export function SweepExplorer({
               dataKey="v"
               type="number"
               domain={["dataMin", "dataMax"]}
+              tickCount={5}
+              tickFormatter={(v: number) => formatNumber(v, 3)}
               tick={{ fill: "#a1a1aa", fontSize: 12 }}
               tickLine={false}
               axisLine={{ stroke: "rgba(255,255,255,0.15)" }}
@@ -184,10 +231,11 @@ export function SweepExplorer({
               }}
             />
             <YAxis
+              tickCount={5}
               tick={{ fill: "#a1a1aa", fontSize: 12 }}
               tickLine={false}
               axisLine={false}
-              width={64}
+              width={56}
               tickFormatter={(v: number) => formatNumber(v, 3)}
             />
             <Tooltip
@@ -277,6 +325,9 @@ export function SweepExplorer({
           {claim ? " · amber horizontal = paper's reported claim" : ""}. Where the curve
           crosses the claim line, the model agrees with the paper — and you can see exactly
           where it stops agreeing.
+          {status === "done" && !metricTouchedUi
+            ? " Outcome auto-picked as the most responsive metric — switch it freely above."
+            : ""}
         </p>
       </div>
     </div>
