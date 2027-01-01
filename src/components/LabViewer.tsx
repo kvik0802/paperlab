@@ -79,6 +79,7 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
   const [cfParams, setCfParams] = useState<Params | null>(null);
   const [cfOutput, setCfOutput] = useState<SimulateOutput | null>(null);
   const [cfExplanation, setCfExplanation] = useState<string | null>(null);
+  const [cfUnanswerable, setCfUnanswerable] = useState(false);
   const [asking, setAsking] = useState(false);
   const [question, setQuestion] = useState("");
 
@@ -201,6 +202,13 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
         message: "Thinking… I'll turn your question into new slider values and re-run the model.",
       };
     }
+    if (cfUnanswerable) {
+      return {
+        mood: "warning",
+        message:
+          "Honest answer: this lab's controls can't answer that — the mechanism isn't in the reported data. I won't fake a number. Ask about the reported results instead.",
+      };
+    }
     if (cfActive) {
       return {
         mood: "happy",
@@ -230,13 +238,14 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
       mood: "idle",
       message: "This lab is running at the paper's own values. Drag a slider and watch the model respond.",
     };
-  }, [error, asking, cfActive, differsFromPaper, verification]);
+  }, [error, asking, cfUnanswerable, cfActive, differsFromPaper, verification]);
 
   async function askLab(e: React.FormEvent) {
     e.preventDefault();
     if (!question.trim() || asking) return;
     setAsking(true);
     setError(null);
+    setCfUnanswerable(false);
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
@@ -254,8 +263,21 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
         error?: string;
       };
       if (!res.ok) throw new Error(body.error ?? "Ask-the-lab failed");
+      const overrides = body.overrides ?? [];
+      if (overrides.length === 0) {
+        // Gemini judged the question unanswerable from this lab's
+        // controls. Surface that honestly — never dress it up as a
+        // computed counterfactual.
+        setCfUnanswerable(true);
+        setCfParams(null);
+        setCfExplanation(
+          body.explanation ??
+            "This question cannot be answered from this lab's controls — the mechanism it needs isn't modeled here.",
+        );
+        return;
+      }
       const next: Params = { ...paramsRef.current };
-      for (const o of body.overrides ?? []) {
+      for (const o of overrides) {
         const control = manifest.controls.find((c) => c.id === o.controlId);
         if (!control) continue;
         next[o.controlId] = Math.min(control.max, Math.max(control.min, o.value));
@@ -273,6 +295,7 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
     setCfParams(null);
     setCfOutput(null);
     setCfExplanation(null);
+    setCfUnanswerable(false);
     setQuestion("");
   }
 
@@ -463,11 +486,23 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
                 {asking ? "Running counterfactual…" : "Run counterfactual"}
               </button>
             </form>
-            {cfActive && (
-              <div className="mt-3 rounded-xl border border-teal-300/25 bg-teal-300/5 p-3">
+            {(cfActive || cfUnanswerable) && (
+              <div
+                className={cn(
+                  "mt-3 rounded-xl border p-3",
+                  cfUnanswerable
+                    ? "border-amber-300/30 bg-amber-300/5"
+                    : "border-teal-300/25 bg-teal-300/5",
+                )}
+              >
                 <div className="mb-1 flex items-start justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-teal-200">
-                    Counterfactual
+                  <p
+                    className={cn(
+                      "text-xs font-semibold uppercase tracking-wide",
+                      cfUnanswerable ? "text-amber-200" : "text-teal-200",
+                    )}
+                  >
+                    {cfUnanswerable ? "Cannot answer from this lab" : "Counterfactual"}
                   </p>
                   <button
                     type="button"

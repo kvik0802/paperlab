@@ -143,7 +143,7 @@ export const SEED_LABS: LabBundle[] = [
     manifest: {
       chartTitle: "SIR epidemic — people per compartment over time",
       xLabel: "Week",
-      xUnit: "week",
+      xUnit: "week", chartKind: "line",
       explanation:
         "This is the 1927 Kermack–McKendrick SIR model running live. At the paper's values (R₀ = 2.4) the epidemic peaks at week 14. Push β up and the peak comes sooner and higher; push R₀ below 1 (β < γ) and the outbreak fizzles — the threshold effect the paper is famous for.",
       controls: [
@@ -197,7 +197,7 @@ export const SEED_LABS: LabBundle[] = [
     manifest: {
       chartTitle: "Logistic growth — population over time",
       xLabel: "Years",
-      xUnit: "years",
+      xUnit: "years", chartKind: "line",
       explanation:
         "The S-curve behind a century of population ecology. Drag r (growth) or K (capacity) past the paper's values: the curve stretches, but the inflection always crosses K/2 — an invariant you can see. Ask the lab what happens with double the growth rate.",
       controls: [
@@ -247,7 +247,7 @@ export const SEED_LABS: LabBundle[] = [
     manifest: {
       chartTitle: "Predator–prey oscillations over 100 weeks",
       xLabel: "Week",
-      xUnit: "week",
+      xUnit: "week", chartKind: "line",
       explanation:
         "Watch the chase: prey explode, predators follow, prey crash, predators starve — forever. The equilibrium (prey = γ/δ = 20, predators = α/β = 22.5) is the pivot the cycles orbit. Start exactly at equilibrium and the populations freeze — a party trick worth trying with the sliders.",
       controls: [

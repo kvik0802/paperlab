@@ -84,6 +84,7 @@ export const ManifestSchema = z.object({
   chartTitle: z.string(),
   xLabel: z.string(),
   xUnit: z.string().default(""),
+  chartKind: z.enum(["line", "points"]).default("line"),
   explanation: z.string().default(""),
   controls: z.array(ControlSchema).min(1),
   series: z.array(SeriesDefSchema).min(1),
@@ -235,6 +236,7 @@ export const BUILD_JSON_SCHEMA = {
         chartTitle: { type: "string" },
         xLabel: { type: "string" },
         xUnit: { type: "string" },
+        chartKind: { type: "string", enum: ["line", "points"] },
         explanation: { type: "string" },
         controls: {
           type: "array",

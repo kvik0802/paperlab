@@ -218,7 +218,9 @@ Simulator contract:
 - Metrics: one per extraction claim, returning that claim's embedded reported value at baseline (this verifies faithful transcription — the receipt is a DATA-FIDELITY check, not model reproduction). Plus optionally summary metrics (mean/max/min/count) computed from the embedded data.
 - explanation (REQUIRED, plain honesty): state clearly that this paper reports no generative model, that the lab visualizes its reported results, and that the receipt checks transcription fidelity of the extracted numbers against the paper. Suggested explorations: threshold/smoothing/scale effects.
 - chartTitle must name what is plotted (e.g. "Reported benchmark scores by method"); xLabel e.g. "Result (as reported)".
-- Colors: use distinct hex colors from this palette: #2dd4bf, #f59e0b, #38bdf8, #f472b6, #a78bfa, #34d399.`;
+- Colors: use distinct hex colors from this palette: #2dd4bf, #f59e0b, #38bdf8, #f472b6, #a78bfa, #34d399.
+- ONE QUANTITY PER SERIES — NEVER MIX UNITS: a series may only contain values of one quantity with one unit (e.g. validation accuracies across attempts). NEVER place percentages, unitless rewards/scores, counts and runtimes in the same series, and never connect unrelated metrics into one curve. Choose ONE coherent quantity family for the charted series (the paper's main reported metric across conditions/attempts/methods); every other quantity appears ONLY as a metric.
+- chartKind: choose "line" ONLY when x is a meaningfully ordered numeric axis (time, round, dose, size, temperature...) AND the series shares one unit. Otherwise choose "points" (discrete markers over categories/indexes — no connecting curve; smoothing categorical indexes into a fake continuous curve is a honesty bug).`;
 
 export async function buildLab(
   extraction: Extraction,
@@ -306,7 +308,8 @@ export async function askLab(args: {
           "You answer counterfactual questions about an interactive simulation of a research paper. " +
           "You may ONLY change named controls (by id) to values inside their ranges. " +
           "Pick the minimal overrides that answer the question. Explain in 2-4 plain sentences what you changed and what to look at. " +
-          "Never give medical/clinical advice. Return ONLY the JSON object matching the schema.",
+          "Never give medical/clinical advice. " +
+          "If the question cannot be answered by changing these controls (the mechanism is not modeled in this lab), return overrides as an empty array and explain honestly what the lab can and cannot say. Return ONLY the JSON object matching the schema.",
         input:
           `Paper: ${args.extractionTitle}\nControls:\n${controlList}\n\nQuestion: ${args.question}\n\n` +
           `Return overrides (controlId + new value) that best answer the question, plus a short explanation.`,

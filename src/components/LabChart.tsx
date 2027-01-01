@@ -56,6 +56,8 @@ export function LabChart({
     return { data: rows, seriesDefs: manifest.series };
   }, [manifest, primary, overlay]);
 
+  const pointsMode = manifest.chartKind === "points";
+
   if (!primary) {
     return (
       <div className="flex h-[360px] items-center justify-center rounded-xl border border-white/10 bg-black/30 text-sm text-zinc-500">
@@ -120,26 +122,34 @@ export function LabChart({
             seriesDefs.map((s, i) => (
               <Line
                 key={`${s.id}__overlay`}
-                type="monotone"
+                type={pointsMode ? "linear" : "monotone"}
                 dataKey={`${s.id}__overlay`}
                 name={`${s.label} — ${overlayLabel}`}
-                stroke={s.color || PALETTE[i % PALETTE.length]}
-                strokeWidth={1.5}
+                stroke={pointsMode ? "transparent" : s.color || PALETTE[i % PALETTE.length]}
+                strokeWidth={pointsMode ? 0 : 1.5}
                 strokeDasharray="6 4"
                 strokeOpacity={0.55}
-                dot={false}
+                dot={
+                  pointsMode
+                    ? { r: 5, fill: s.color || PALETTE[i % PALETTE.length], fillOpacity: 0.55, stroke: "#090d0c", strokeWidth: 1 }
+                    : false
+                }
                 isAnimationActive animationDuration={400}
               />
             ))}
           {seriesDefs.map((s, i) => (
             <Line
               key={s.id}
-              type="monotone"
+              type={pointsMode ? "linear" : "monotone"}
               dataKey={s.id}
               name={primaryLabel ? `${s.label} — ${primaryLabel}` : s.label}
-              stroke={s.color || PALETTE[i % PALETTE.length]}
-              strokeWidth={2.5}
-              dot={false}
+              stroke={pointsMode ? "transparent" : s.color || PALETTE[i % PALETTE.length]}
+              strokeWidth={pointsMode ? 0 : 2.5}
+              dot={
+                pointsMode
+                  ? { r: 5.5, fill: s.color || PALETTE[i % PALETTE.length], stroke: "#090d0c", strokeWidth: 1 }
+                  : false
+              }
               isAnimationActive animationDuration={400}
             />
           ))}
