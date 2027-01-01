@@ -71,7 +71,13 @@ async function createJson(params: Record<string, unknown>): Promise<unknown> {
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "");
-  return JSON.parse(cleaned);
+  try {
+    return JSON.parse(cleaned);
+  } catch (err) {
+    throw new Error(
+      `Gemini output was truncated/invalid JSON (${err instanceof Error ? err.message : err}).`,
+    );
+  }
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -87,7 +93,9 @@ async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
       const msg = err instanceof Error ? err.message : String(err);
       const retryable =
         /\b(429|503|500)\b/.test(msg) ||
-        /resource.?exhausted|overloaded|unavailable|no text output/i.test(msg);
+        /resource.?exhausted|overloaded|unavailable|no text output|truncated|invalid JSON/i.test(
+          msg,
+        );
       if (!retryable || i === tries - 1) throw err;
       await sleep(Math.min(8000, 500 * 2 ** i) + Math.random() * 400);
     }

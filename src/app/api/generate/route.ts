@@ -169,15 +169,42 @@ export async function POST(request: Request) {
             : {}),
         } as StageEvent);
 
-        const built =
-          attempt === 1
-            ? await buildLab(extraction)
-            : await repairLab({
-                extraction,
-                manifest: best!.bundle.manifest,
-                code: best!.bundle.simulatorCode,
-                report: best!.bundle.verification!,
-              });
+        let built;
+        try {
+          built =
+            attempt === 1 || !best
+              ? await buildLab(extraction)
+              : await repairLab({
+                  extraction,
+                  manifest: best.bundle.manifest,
+                  code: best.bundle.simulatorCode,
+                  report: best.bundle.verification!,
+                });
+        } catch (err) {
+          // A crashed build/repair (truncation, schema drift) must never
+          // lose a lab we already have. Keep the best bundle and finish,
+          // or retry the build if we have nothing yet.
+          const msg = err instanceof Error ? err.message : String(err);
+          if (best) {
+            send({
+              stage: "repairing",
+              message: `Attempt ${attempt} hit an error (${msg.slice(0, 120)}). Keeping the best lab so far (${best.passed}/${best.bundle.verification?.total ?? 0}).`,
+              attempt,
+              passed: best.passed,
+              total: best.bundle.verification?.total ?? 0,
+            });
+            break;
+          }
+          if (attempt === MAX_ATTEMPTS) throw err;
+          send({
+            stage: "repairing",
+            message: `Attempt ${attempt} failed (${msg.slice(0, 120)}). Retrying…`,
+            attempt,
+            passed: 0,
+            total: 0,
+          });
+          continue;
+        }
 
         send({
           stage: "verifying",

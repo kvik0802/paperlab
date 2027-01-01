@@ -6,6 +6,7 @@ import {
   Legend,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -23,6 +24,8 @@ interface LabChartProps {
   overlay?: SimulateOutput | null;
   overlayLabel?: string;
   primaryLabel?: string;
+  /** X value of the animated playhead (time scrubber), if active. */
+  playheadX?: number | null;
 }
 
 export function LabChart({
@@ -31,6 +34,7 @@ export function LabChart({
   overlay,
   overlayLabel = "Paper values",
   primaryLabel,
+  playheadX,
 }: LabChartProps) {
   const { data, seriesDefs } = useMemo(() => {
     if (!primary) return { data: [] as never[], seriesDefs: manifest.series };
@@ -104,6 +108,14 @@ export function LabChart({
             }}
           />
           <Legend wrapperStyle={{ fontSize: 12, color: "#d4d4d8" }} />
+          {playheadX !== null && playheadX !== undefined && (
+            <ReferenceLine
+              x={playheadX}
+              stroke="#f59e0b"
+              strokeWidth={2}
+              strokeDasharray="4 3"
+            />
+          )}
           {overlay &&
             seriesDefs.map((s, i) => (
               <Line

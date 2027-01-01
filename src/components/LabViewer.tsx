@@ -9,6 +9,8 @@ import {
   FlaskConical,
   Loader2,
   MessageSquareText,
+  Pause,
+  Play,
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
@@ -19,6 +21,8 @@ import {
 import type { LabBundle, Params, SimulateOutput, VerificationRow } from "@/lib/types";
 import { useSimulator } from "./SimulatorRunner";
 import { LabChart } from "./LabChart";
+import { PhasePlot } from "./PhasePlot";
+import { SweepExplorer } from "./SweepExplorer";
 import { TexText } from "./TexText";
 import { cn, formatNumber } from "@/lib/utils";
 
@@ -51,6 +55,11 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
   const [cfExplanation, setCfExplanation] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [question, setQuestion] = useState("");
+
+  // Visualization mode + animated time playhead
+  const [vizTab, setVizTab] = useState<"time" | "phase" | "sweep">("time");
+  const [playFrac, setPlayFrac] = useState(1);
+  const [playing, setPlaying] = useState(false);
 
   const seqRef = useRef({ paper: 0, current: 0, cf: 0 });
   const paramsRef = useRef(params);
@@ -115,6 +124,34 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
   const cfActive = cfParams !== null;
   const chartPrimary = cfActive ? cfOutput : currentOutput;
   const chartOverlay = cfActive ? currentOutput : differsFromPaper ? paperOutput : null;
+
+  // Playhead animation (time scrubber)
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => {
+      setPlayFrac((prev) => {
+        const next = prev + 0.0125;
+        if (next >= 1) {
+          setPlaying(false);
+          return 1;
+        }
+        return next;
+      });
+    }, 50);
+    return () => clearInterval(id);
+  }, [playing]);
+
+  const playhead = useMemo(() => {
+    const xs = chartPrimary?.x;
+    const firstSeries = chartPrimary?.series[manifest.series[0]?.id ?? ""];
+    const len = xs?.length ?? firstSeries?.length ?? 0;
+    if (len < 2) return { x: null as number | null, idx: 0 };
+    const idxF = playFrac * (len - 1);
+    const i0 = Math.floor(idxF);
+    const i1 = Math.min(len - 1, i0 + 1);
+    const xVal = xs ? xs[i0] + (xs[i1] - xs[i0]) * (idxF - i0) : idxF;
+    return { x: xVal, idx: Math.round(idxF) };
+  }, [chartPrimary, manifest, playFrac]);
 
   const metrics = chartPrimary?.metrics ?? {};
   const verification = lab.verification;
@@ -393,14 +430,105 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
                 )}
               </span>
             </div>
-            <LabChart
-              manifest={manifest}
-              primary={chartPrimary}
-              overlay={chartOverlay}
-              overlayLabel={cfActive ? "your settings" : "paper values"}
-              primaryLabel={cfActive ? "counterfactual" : undefined}
-            />
-            {manifest.explanation && (
+            {/* Visualization mode tabs */}
+            <div className="mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Visualization">
+              {(
+                [
+                  { id: "time", label: "▶ Time series" },
+                  { id: "phase", label: "◉ Phase plot" },
+                  { id: "sweep", label: "▦ Parameter sweep" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={vizTab === t.id}
+                  onClick={() => setVizTab(t.id)}
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 text-xs font-medium transition",
+                    vizTab === t.id
+                      ? "bg-teal-300 text-zinc-950"
+                      : "bg-white/5 text-zinc-300 hover:bg-white/10",
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {vizTab === "time" && (
+              <>
+                <LabChart
+                  manifest={manifest}
+                  primary={chartPrimary}
+                  overlay={chartOverlay}
+                  overlayLabel={cfActive ? "your settings" : "paper values"}
+                  primaryLabel={cfActive ? "counterfactual" : undefined}
+                  playheadX={playhead.x}
+                />
+                {/* Animated playback / scrubber */}
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (playing) {
+                        setPlaying(false);
+                      } else {
+                        if (playFrac >= 1) setPlayFrac(0);
+                        setPlaying(true);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-teal-300 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-teal-200"
+                  >
+                    {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                    {playing ? "Pause" : "Animate"}
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1000}
+                    value={Math.round(playFrac * 1000)}
+                    onChange={(e) => {
+                      setPlaying(false);
+                      setPlayFrac(Number(e.target.value) / 1000);
+                    }}
+                    className="min-w-0 flex-1 accent-amber-400"
+                    aria-label="Time scrubber"
+                  />
+                  <span className="font-mono text-xs text-zinc-300">
+                    {manifest.xLabel} = {playhead.x !== null ? formatNumber(playhead.x, 3) : "—"}
+                    {manifest.xUnit ? ` ${manifest.xUnit}` : ""}
+                  </span>
+                </div>
+                {chartPrimary && (
+                  <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
+                    {manifest.series.map((s) => {
+                      const v = chartPrimary.series[s.id]?.[playhead.idx];
+                      return (
+                        <span key={s.id}>
+                          <span style={{ color: s.color || undefined }}>{s.label}</span> ={" "}
+                          <span className="font-mono text-zinc-200">
+                            {typeof v === "number" ? formatNumber(v, 4) : "—"}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+            {vizTab === "phase" && <PhasePlot manifest={manifest} output={chartPrimary} />}
+            {vizTab === "sweep" && (
+              <SweepExplorer
+                manifest={manifest}
+                claims={lab.extraction.claims}
+                simulatorCode={lab.simulatorCode}
+                paperParams={paperParams}
+                run={run}
+              />
+            )}
+            {vizTab === "time" && manifest.explanation && (
               <p className="mt-3 border-t border-white/10 pt-3 text-sm leading-relaxed text-zinc-400">
                 <TexText text={manifest.explanation} />
               </p>
