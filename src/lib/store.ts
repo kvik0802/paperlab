@@ -15,6 +15,7 @@ import bundled4c4d from "./bundled-labs/upload-4c4d49be.json";
 import bundledA010 from "./bundled-labs/upload-a010e63a.json";
 import bundledCb2f from "./bundled-labs/upload-cb2f72bc.json";
 import bundled1cb2 from "./bundled-labs/upload-1cb2d0ec.json";
+import bundled1502 from "./bundled-labs/arxiv-1502-02444.json";
 
 const BUNDLED_LABS = [
   bundled0905,
@@ -26,6 +27,7 @@ const BUNDLED_LABS = [
   bundledA010,
   bundledCb2f,
   bundled1cb2,
+  bundled1502,
 ] as unknown as LabBundle[];
 
 /**

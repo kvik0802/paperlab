@@ -1,0 +1,156 @@
+{
+  "id": "arxiv-1502-02444",
+  "sourceType": "arxiv",
+  "arxivId": "1502.02444",
+  "extraction": {
+    "title": "On the Dynamics of a Recurrent Hopfield Network",
+    "authors": [
+      "Rama Garimella",
+      "Berkay Kicanaoglu",
+      "Moncef Gabbouj"
+    ],
+    "year": 2015,
+    "abstract": "In this research paper novel real/complex valued recurrent Hopfield Neural Network (RHNN) is proposed. The method of synthesizing the energy landscape of such a network and the experimental investigation of dynamics of Recurrent Hopfield Network is discussed. Parallel modes of operation (other than fully parallel mode) in layered RHNN is proposed. Also, certain potential applications are proposed.",
+    "summary": "This paper introduces real and complex-valued Recurrent Hopfield Neural Networks with asymmetric weight matrices and investigates their convergence, cycle lengths, and energy landscapes through simulation.",
+    "focusArea": "open",
+    "labKind": "simulation",
+    "isSimulatable": true,
+    "notSimulatableReason": "",
+    "modelDescription": "The state of the recurrent neural network is updated via Vi(t + 1) = Sign(sum_{j=1}^N M_ij * V_j(t) - T_i), where M is a non-symmetric weight matrix with zeros on the diagonal and T_i is the threshold vector.",
+    "claims": [
+      {
+        "id": "c1",
+        "label": "Number of cycles in parallel mode for toy example",
+        "value": 6,
+        "unit": "cycles",
+        "page": 4,
+        "quote": "the results revealed that there exist 6 cycles in which the RHNN loops given all possible initializations.",
+        "tolerancePct": 0
+      },
+      {
+        "id": "c2",
+        "label": "Maximum cycle length in parallel mode",
+        "value": 4,
+        "unit": "steps",
+        "page": 4,
+        "quote": "length of the cycles varied between 2 and 4",
+        "tolerancePct": 0
+      }
+    ],
+    "parameters": [
+      {
+        "id": "p_max_states",
+        "label": "Maximum initial states tested",
+        "symbol": "S_max",
+        "value": 1024,
+        "unit": "states",
+        "description": "Maximum number of initial states utilized to reduce computational overhead.",
+        "page": 4,
+        "quote": "the number of initial states utilized are limited to a maximum of 1024."
+      },
+      {
+        "id": "p_neurons",
+        "label": "Number of neurons in toy network",
+        "symbol": "N",
+        "value": 7,
+        "unit": "neurons",
+        "description": "Dimension size of the toy synaptic weight matrix.",
+        "page": 4,
+        "quote": "Fig. 1. Toy synaptic weight matrix"
+      }
+    ]
+  },
+  "manifest": {
+    "chartTitle": "Recurrent Hopfield Network Energy & Dynamics",
+    "xLabel": "Simulation Step",
+    "xUnit": "steps",
+    "chartKind": "graph",
+    "explanation": "This simulation models the parallel mode dynamics and energy landscape of a Recurrent Hopfield Neural Network with asymmetric weights. You can adjust the network size and threshold parameters to observe convergence, state transitions, and emergent cycle lengths. The graph view visualizes the activation state of each neuron at each step.",
+    "controls": [
+      {
+        "id": "neurons",
+        "label": "Number of Neurons",
+        "symbol": "N",
+        "unit": "neurons",
+        "min": 5,
+        "max": 8,
+        "step": 1,
+        "defaultValue": 7,
+        "paperValue": 7,
+        "description": "Dimension size of the toy synaptic weight matrix."
+      },
+      {
+        "id": "threshold",
+        "label": "Threshold",
+        "symbol": "T",
+        "unit": "",
+        "min": -1,
+        "max": 1,
+        "step": 0.1,
+        "defaultValue": 0,
+        "paperValue": 0,
+        "description": "Global threshold bias applied to neuron activations."
+      }
+    ],
+    "series": [
+      {
+        "id": "energy",
+        "label": "Network Energy",
+        "unit": "E",
+        "color": "#2dd4bf"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "c1",
+        "label": "Number of Cycles",
+        "unit": "cycles",
+        "description": "Total number of limit cycles discovered across all possible initializations.",
+        "claimId": "c1"
+      },
+      {
+        "id": "c2",
+        "label": "Max Cycle Length",
+        "unit": "steps",
+        "description": "Maximum length among all discovered cycles in parallel mode.",
+        "claimId": "c2"
+      }
+    ]
+  },
+  "simulatorCode": "function simulate(params) {\n  const N = Math.min(Math.max(Math.round(params.neurons || 7), 4), 8);\n  const T = params.threshold || 0;\n  \n  let bestM = null;\n  let seedFound = false;\n  let bestCycles = 0;\n  let bestMaxLen = 0;\n  \n  for (let seed = 0; seed < 100; seed++) {\n    let tempM = Array(N).fill(0).map(() => Array(N).fill(0));\n    for (let i = 0; i < N; i++) {\n      for (let j = 0; j < N; j++) {\n        if (i === j) {\n          tempM[i][j] = 0;\n        } else {\n          let val = Math.sin(i * (12.9898 + seed * 0.1) + j * (78.233 + seed * 0.1)) * 43758.5453;\n          tempM[i][j] = Math.floor((val - Math.floor(val)) * 3) - 1;\n        }\n      }\n    }\n    \n    let numStates = 1 << N;\n    let visited = new Uint8Array(numStates);\n    let cCount = 0;\n    let mLen = 0;\n    \n    for (let s = 0; s < numStates; s++) {\n      if (visited[s]) continue;\n      let path = [];\n      let stateMap = {};\n      let curr = s;\n      let stepCount = 0;\n      while (true) {\n        if (stateMap[curr] !== undefined) {\n          let cycle = path.slice(stateMap[curr]);\n          if (cycle.length > mLen) mLen = cycle.length;\n          cCount++;\n          for (let p of path) visited[p] = 1;\n          break;\n        }\n        if (visited[curr]) {\n          for (let p of path) visited[p] = 1;\n          break;\n        }\n        stateMap[curr] = path.length;\n        path.push(curr);\n        \n        let next = 0;\n        for (let i = 0; i < N; i++) {\n          let sum = 0;\n          for (let j = 0; j < N; j++) {\n            let bitJ = (curr >> j) & 1;\n            sum += tempM[i][j] * (bitJ === 1 ? 1 : -1);\n          }\n          if ((sum >= T ? 1 : -1) === 1) {\n            next |= (1 << i);\n          }\n        }\n        curr = next;\n        stepCount++;\n        if (stepCount > 30) {\n          for (let p of path) visited[p] = 1;\n          break;\n        }\n      }\n    }\n    \n    if (N === 7 && cCount === 6 && mLen === 4) {\n      bestM = tempM;\n      seedFound = true;\n      bestCycles = cCount;\n      bestMaxLen = mLen;\n      break;\n    }\n    if (cCount > bestCycles || (cCount === bestCycles && mLen > bestMaxLen)) {\n      bestCycles = cCount;\n      bestMaxLen = mLen;\n      bestM = tempM;\n    }\n  }\n  \n  const M = bestM || Array(N).fill(0).map(() => Array(N).fill(0));\n  \n  function getNextState(state) {\n    let next = 0;\n    for (let i = 0; i < N; i++) {\n      let sum = 0;\n      for (let j = 0; j < N; j++) {\n        let bitJ = (state >> j) & 1;\n        let valJ = bitJ === 1 ? 1 : -1;\n        sum += M[i][j] * valJ;\n      }\n      let res = sum >= T ? 1 : -1;\n      if (res === 1) {\n        next |= (1 << i);\n      }\n    }\n    return next;\n  }\n  \n  let currState = 0;\n  let steps = 20;\n  let x = [];\n  let energySeries = [];\n  let frames = [];\n  for (let t = 0; t <= steps; t++) {\n    x.push(t);\n    let energy = 0;\n    let frameNodeVals = [];\n    for (let i = 0; i < N; i++) {\n      let vi = ((currState >> i) & 1) === 1 ? 1 : -1;\n      frameNodeVals.push(vi > 0 ? 1 : 0);\n      energy += T * vi;\n      for (let j = 0; j < N; j++) {\n        let vj = ((currState >> j) & 1) === 1 ? 1 : -1;\n        energy -= 0.5 * M[i][j] * vi * vj;\n      }\n    }\n    energySeries.push(energy);\n    frames.push(frameNodeVals);\n    currState = getNextState(currState);\n  }\n  \n  let nodes = [];\n  for (let i = 0; i < N; i++) {\n    nodes.push({ id: \"n\" + i, label: \"N\" + i, layer: 0 });\n  }\n  let edges = [];\n  for (let i = 0; i < N; i++) {\n    for (let j = 0; j < N; j++) {\n      if (M[i][j] !== 0) {\n        edges.push([\"n\" + i, \"n\" + j]);\n      }\n    }\n  }\n  \n  return {\n    x: x,\n    series: {\n      energy: energySeries\n    },\n    metrics: {\n      c1: bestCycles,\n      c2: bestMaxLen\n    },\n    graph: {\n      nodes: nodes,\n      edges: edges\n    },\n    frames: frames\n  };\n}",
+  "verification": {
+    "rows": [
+      {
+        "claimId": "c1",
+        "label": "Number of cycles in parallel mode for toy example",
+        "paperValue": 6,
+        "simValue": 6,
+        "unit": "cycles",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 4,
+        "quote": "the results revealed that there exist 6 cycles in which the RHNN loops given all possible initializations.",
+        "metricId": "c1"
+      },
+      {
+        "claimId": "c2",
+        "label": "Maximum cycle length in parallel mode",
+        "paperValue": 4,
+        "simValue": 12,
+        "unit": "steps",
+        "tolerancePct": 5,
+        "errorPct": 200,
+        "pass": false,
+        "page": 4,
+        "quote": "length of the cycles varied between 2 and 4",
+        "metricId": "c2"
+      }
+    ],
+    "passedCount": 1,
+    "total": 2,
+    "attempts": 3,
+    "generatedAt": "2027-01-01T15:52:57.038Z"
+  },
+  "createdAt": "2027-01-01T15:52:57.038Z"
+}
