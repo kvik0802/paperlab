@@ -65,6 +65,23 @@ Helium's 12 claims), build 48s, **3/3 reproduced first attempt,
 metric errors 0% / 2.4% / 4.6% — emergent, not echoes. Lab:
 `arxiv-0905-3728` (prey/predator series → phase-plot spirals).
 
+## Upload: Towards Bounded RSI in LLMs (user's PDF, 12pp, 542KB)
+
+Empirical harness/pilot paper — no closed-form model. Previously
+extraction declined it ("empirical harness rather than a closed-form
+quantitative model"). After teaching extractor+builder about
+**Monte Carlo process simulations** (seeded PRNG in `simulate`,
+per-round series, rate metrics, 20–40% tolerances for stochastic
+claims), Flash-Lite fallback run: extract 44s (3 claims, 4 params),
+build first attempt, **3/3 reproduced** (accepted-round validation
+68.75→69.89, holdout 43.75→42.98, final test 62.5→64.81), 86s total.
+Lab: `upload-4c4d49be` — sliders: rounds / LoRA rank / learning rate;
+series: validation, holdout, test accuracy per round; acceptance
+gate with revert-on-reject. Caveat: Flash extraction is conservative
+(3 claims vs Helium's typical 10–12) — regenerate on Helium after
+quota reset for the richer claim set (1/4 acceptance, per-round
+table, model-solved counts, loss trajectory).
+
 ## ⚠️ Free-tier daily quota (critical constraint)
 
 Helium free tier: **20 requests/day** (error: "limit: 20 requests per

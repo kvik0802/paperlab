@@ -138,7 +138,8 @@ Rules:
 - "claims" = headline numeric results the paper reports that a FORWARD simulation at the paper's parameters would PREDICT (e.g. R0 = 2.4, peak prevalence, peak timing, equilibrium value, final size, relative comparisons between scenarios). Prefer claims a simple simulation can reproduce exactly. Give each a stable id like "c1", "c2".
 - Do NOT list fitted-parameter estimates, confidence/fit bounds, or calibration results (e.g. "best-fit attack rate between 0.16 and 0.20 vs ABM") as claims — those are inputs/estimation outputs, not predictions. Put fitted values in "parameters" instead. Every claim you list must be something a simulation could output.
 - "parameters" = the model's input parameters with their paper values, symbols and units. Give stable ids like "p_beta".
-- Be honest: if the paper has no simulatable quantitative model (pure theory, qualitative study, survey), set isSimulatable=false and explain why. Do NOT invent a model.
+- PROCESS MODELS COUNT AS SIMULATABLE: a paper describing a stochastic or discrete process (an agent/system loop with rounds or steps, sampling or evaluation procedures, decision/acceptance rules, thresholds) can be rebuilt as a Monte Carlo process simulation: the simulator ticks rounds/steps, samples outcomes from the paper's stated rates or distributions, and applies the paper's stated rules. For such papers: parameters = the process's rates, thresholds, set sizes and rule constants; claims = reported outcome statistics (acceptance rates, rounds-to-outcome, final scores, per-round score tables); modelDescription = the step-by-step process rules. Give stochastic claims a generous tolerancePct (20-40) reflecting sampling noise.
+- Be honest: only if the paper has NEITHER a quantitative model NOR a quantified process (pure theory with no computable rules, qualitative study, survey) set isSimulatable=false and explain why. Do NOT invent a model.
 - summary: 2-3 sentences, plain English, what the paper does and why it matters.
 - modelDescription: the mathematical model in words/equations (ODEs, recurrence, formula) as stated in the paper.
 - focusArea: "science" for natural/physical/science research, "work" for future-of-work, "community" for communities/daily-life, else "open".
@@ -190,7 +191,8 @@ const SIMULATOR_CONTRACT = `Simulator contract (STRICT — your code is executed
 - Controls: 2-6 numeric sliders. defaultValue = the paper's value. min/max must bracket the paper value generously (paper value strictly inside). step sensible.
 - Series: 1-4 plotted curves. Metrics: one per claim you intend to reproduce, each with claimId linking to the extraction claim id. Compute metrics honestly from the run.
 - Use the paper's own equations where stated. Prefer simple Euler/RK4 integration with small dt, then sample onto the x grid.
-- Code must be robust: never return NaN/Infinity for parameters within [min,max] (clamp internally if needed).`;
+- Code must be robust: never return NaN/Infinity for parameters within [min,max] (clamp internally if needed).
+- STOCHASTIC PROCESSES: if the model is a Monte Carlo / round-based process (sampling, acceptance gates, per-round scores), implement a small seeded PRNG inside simulate (e.g. mulberry32 with a fixed seed like 42, optionally offset by a control) — never Math.random. Series = per-round state/history (scores, version, cumulative quantities); metrics = rates/averages/final values over the run (e.g. acceptance rate, rounds to first acceptance, final score).`;
 
 const BUILD_SYSTEM = `You are PaperLab's lab builder. Given a paper extraction (claims, parameters, model description), you produce (a) a UI manifest and (b) simulator code implementing the paper's model.
 
