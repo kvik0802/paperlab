@@ -86,19 +86,22 @@ function loadAllFromDisk(): LabBundle[] {
 function ensureVerified(lab: LabBundle): LabBundle {
   if (lab.verification) return lab;
   try {
-    lab.verification = verifyLab(
+    const report = verifyLab(
       lab.simulatorCode,
       lab.manifest,
       lab.extraction.claims,
       1,
     );
+    // Deterministic timestamp: new Date() during static prerender is
+    // rejected by Cache Components; seeds carry a fixed createdAt.
+    lab.verification = { ...report, generatedAt: lab.createdAt };
   } catch {
     lab.verification = {
       rows: [],
       passedCount: 0,
       total: 0,
       attempts: 1,
-      generatedAt: new Date().toISOString(),
+      generatedAt: lab.createdAt,
     };
   }
   return lab;

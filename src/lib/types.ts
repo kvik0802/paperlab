@@ -84,7 +84,7 @@ export const ManifestSchema = z.object({
   chartTitle: z.string(),
   xLabel: z.string(),
   xUnit: z.string().default(""),
-  chartKind: z.enum(["line", "points", "graph"]).default("line"),
+  chartKind: z.enum(["line", "points", "graph", "layers"]).default("line"),
   explanation: z.string().default(""),
   controls: z.array(ControlSchema).min(1),
   series: z.array(SeriesDefSchema).min(1),
@@ -127,6 +127,8 @@ export interface SimulateOutput {
   graph?: SimulateGraph;
   /** Per-step node activations aligned with x: frames[i][nodeIndex] in [0,1]. */
   frames?: number[][];
+  /** Units per layer for chartKind "layers" (large networks). */
+  layers?: number[];
 }
 
 export type Params = Record<string, number>;
@@ -251,7 +253,7 @@ export const BUILD_JSON_SCHEMA = {
         chartTitle: { type: "string" },
         xLabel: { type: "string" },
         xUnit: { type: "string" },
-        chartKind: { type: "string", enum: ["line", "points", "graph"] },
+        chartKind: { type: "string", enum: ["line", "points", "graph", "layers"] },
         explanation: { type: "string" },
         controls: {
           type: "array",

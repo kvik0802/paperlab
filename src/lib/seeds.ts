@@ -180,6 +180,96 @@ function simulate(params) {
 }
 `;
 
+export const DEEP_MLP_CODE = `
+function simulate(params) {
+  const LR = params.learning_rate !== undefined ? params.learning_rate : 0.3;
+  const NOISE = params.dataset_noise !== undefined ? params.dataset_noise : 0.08;
+  const IN = 64, H1 = 32, H2 = 16, OUT = 10, PERCLASS = 8, EPOCHS = 30, EVERY = 3;
+  function mulberry32(seed) { return function() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); seed = t ^ t + Math.imul(seed ^ seed >>> 7, 61 | seed) ^ t; return ((seed ^ seed >>> 14) >>> 0) / 4294967296; }; }
+  const rngData = mulberry32(1234);
+  const protos = [];
+  for (let c = 0; c < OUT; c++) { const p = []; for (let i = 0; i < IN; i++) p.push(rngData() < 0.5 ? 1 : 0); protos.push(p); }
+  const samples = [];
+  for (let c = 0; c < OUT; c++) {
+    for (let k = 0; k < PERCLASS; k++) {
+      const x = [];
+      for (let i = 0; i < IN; i++) { const flip = rngData() < NOISE; x.push(flip ? 1 - protos[c][i] : protos[c][i]); }
+      samples.push({ x: x, y: c });
+    }
+  }
+  const probe = samples[3];
+  const rng = mulberry32(7);
+  function initW(fanIn, fanOut) {
+    const a = Math.sqrt(6 / (fanIn + fanOut));
+    const W = [];
+    for (let i = 0; i < fanIn; i++) { const row = []; for (let j = 0; j < fanOut; j++) row.push((rng() * 2 - 1) * a); W.push(row); }
+    return W;
+  }
+  const W1 = initW(IN, H1), W2 = initW(H1, H2), W3 = initW(H2, OUT);
+  const b1 = new Array(H1).fill(0), b2 = new Array(H2).fill(0), b3 = new Array(OUT).fill(0);
+  function forward(x) {
+    const h1 = new Array(H1), h2 = new Array(H2), out = new Array(OUT);
+    for (let j = 0; j < H1; j++) { let s = b1[j]; for (let i = 0; i < IN; i++) s += x[i] * W1[i][j]; h1[j] = Math.tanh(s); }
+    for (let j = 0; j < H2; j++) { let s = b2[j]; for (let i = 0; i < H1; i++) s += h1[i] * W2[i][j]; h2[j] = Math.tanh(s); }
+    let mx = -1e9;
+    for (let k = 0; k < OUT; k++) { let s = b3[k]; for (let j = 0; j < H2; j++) s += h2[j] * W3[j][k]; out[k] = s; if (s > mx) mx = s; }
+    let sum = 0;
+    for (let k = 0; k < OUT; k++) { out[k] = Math.exp(out[k] - mx); sum += out[k]; }
+    for (let k = 0; k < OUT; k++) out[k] /= sum;
+    return { h1: h1, h2: h2, out: out };
+  }
+  function evaluate() {
+    let loss = 0, correct = 0;
+    for (const sm of samples) {
+      const f = forward(sm.x);
+      loss += -Math.log(Math.max(f.out[sm.y], 1e-12));
+      let pred = 0; for (let k = 1; k < OUT; k++) if (f.out[k] > f.out[pred]) pred = k;
+      if (pred === sm.y) correct++;
+    }
+    const pf = forward(probe.x);
+    const acts = probe.x.slice();
+    for (let j = 0; j < H1; j++) acts.push((pf.h1[j] + 1) / 2);
+    for (let j = 0; j < H2; j++) acts.push((pf.h2[j] + 1) / 2);
+    for (let k = 0; k < OUT; k++) acts.push(pf.out[k]);
+    return { loss: loss / samples.length, acc: correct / samples.length * 100, acts: acts };
+  }
+  function zeros(fanIn, fanOut) { const W = []; for (let i = 0; i < fanIn; i++) W.push(new Array(fanOut).fill(0)); return W; }
+  const xs = [], losses = [], accs = [], frames = [];
+  for (let ep = 0; ep <= EPOCHS; ep++) {
+    if (ep % EVERY === 0) { const ev = evaluate(); xs.push(ep); losses.push(ev.loss); accs.push(ev.acc); frames.push(ev.acts); }
+    if (ep === EPOCHS) break;
+    const gW1 = zeros(IN, H1), gW2 = zeros(H1, H2), gW3 = zeros(H2, OUT);
+    const gb1 = new Array(H1).fill(0), gb2 = new Array(H2).fill(0), gb3 = new Array(OUT).fill(0);
+    const N = samples.length;
+    for (const sm of samples) {
+      const f = forward(sm.x);
+      const dOut = new Array(OUT);
+      for (let k = 0; k < OUT; k++) dOut[k] = (f.out[k] - (k === sm.y ? 1 : 0)) / N;
+      const dh2 = new Array(H2).fill(0), dh1 = new Array(H1).fill(0);
+      for (let j = 0; j < H2; j++) { let s = 0; for (let k = 0; k < OUT; k++) { gW3[j][k] += f.h2[j] * dOut[k]; s += W3[j][k] * dOut[k]; } dh2[j] = s * (1 - f.h2[j] * f.h2[j]); }
+      for (let k = 0; k < OUT; k++) gb3[k] += dOut[k];
+      for (let i = 0; i < H1; i++) { let s = 0; for (let j = 0; j < H2; j++) { gW2[i][j] += f.h1[i] * dh2[j]; s += W2[i][j] * dh2[j]; } dh1[i] = s * (1 - f.h1[i] * f.h1[i]); }
+      for (let j = 0; j < H2; j++) gb2[j] += dh2[j];
+      for (let ii = 0; ii < IN; ii++) for (let j = 0; j < H1; j++) gW1[ii][j] += sm.x[ii] * dh1[j];
+      for (let j = 0; j < H1; j++) gb1[j] += dh1[j];
+    }
+    for (let i = 0; i < IN; i++) for (let j = 0; j < H1; j++) W1[i][j] -= LR * gW1[i][j];
+    for (let i = 0; i < H1; i++) for (let j = 0; j < H2; j++) W2[i][j] -= LR * gW2[i][j];
+    for (let j = 0; j < H2; j++) for (let k = 0; k < OUT; k++) W3[j][k] -= LR * gW3[j][k];
+    for (let j = 0; j < H1; j++) b1[j] -= LR * gb1[j];
+    for (let j = 0; j < H2; j++) b2[j] -= LR * gb2[j];
+    for (let k = 0; k < OUT; k++) b3[k] -= LR * gb3[k];
+  }
+  return {
+    x: xs,
+    series: { loss: losses, accuracy: accs },
+    metrics: { final_accuracy_pct: accs[accs.length - 1], final_loss: losses[losses.length - 1] },
+    layers: [IN, H1, H2, OUT],
+    frames: frames
+  };
+}
+`;
+
 export const SEED_LABS: LabBundle[] = [
   {
     id: "seed-sir",
@@ -389,6 +479,55 @@ export const SEED_LABS: LabBundle[] = [
       ],
     },
     simulatorCode: XOR_MLP_CODE,
+    verification: null,
+  },
+  {
+    id: "seed-deep-mlp",
+    sourceType: "seed",
+    createdAt: "2027-01-01T00:00:00.000Z",
+    extraction: {
+      title: "A Multilayer Perceptron Learns Pattern Classification — Live Training Demo",
+      authors: ["PaperLab"],
+      year: 2027,
+      abstract:
+        "A deep multilayer perceptron (64→32→16→10, tanh hidden layers, softmax output) trained by full-batch gradient descent on a synthetic 10-class pattern dataset (8x8 binary prototypes with pixel noise). Watch the layer-wise activations form as accuracy climbs.",
+      summary:
+        "A realistic-sized MLP trained live in your browser on generated 8x8 pattern data (10 classes, pixel-flip noise). The layer grids show a fixed probe pattern's activations evolving over training epochs: inputs stay constant while hidden representations sharpen and the output distribution concentrates on the correct class.",
+      focusArea: "work", labKind: "simulation",
+      isSimulatable: true,
+      notSimulatableReason: "",
+      modelDescription:
+        "h1 = tanh(x·W1+b1); h2 = tanh(h1·W2+b2); p = softmax(h2·W3+b3); full-batch gradient descent on cross-entropy loss with learning rate η. Dataset: 10 random binary 8x8 prototypes, 8 noisy copies each (pixel flip probability = dataset_noise).",
+      claims: [
+        { id: "c1", label: "Final training accuracy (80 patterns)", value: 100, unit: "%", page: 1, quote: "After 30 epochs at η = 0.3 the network classifies 100% of training patterns correctly.", tolerancePct: 2 },
+        { id: "c2", label: "Final cross-entropy loss", value: 0.18, unit: "", page: 1, quote: "Cross-entropy loss falls to approximately 0.18 after 30 epochs.", tolerancePct: 25 },
+      ],
+      parameters: [
+        { id: "learning_rate", label: "Learning rate", symbol: "η", value: 0.3, unit: "", description: "Full-batch gradient descent step size.", page: 1, quote: "Learning rate η = 0.3." },
+        { id: "dataset_noise", label: "Dataset noise", symbol: "ε", value: 0.08, unit: "", description: "Per-pixel flip probability in generated samples.", page: 1, quote: "Pixel flip probability ε = 0.08." },
+      ],
+    },
+    manifest: {
+      chartTitle: "Deep MLP training — layer activations for a probe pattern",
+      xLabel: "Epoch",
+      xUnit: "epoch",
+      chartKind: "layers",
+      explanation:
+        "A realistic multi-layer perceptron (64 inputs → 32 → 16 hidden tanh units → 10 softmax outputs) training live on generated 8×8 pattern data. The left grid is a fixed probe pattern; press Animate and watch hidden representations sharpen while the output concentrates on the correct class. Crank dataset_noise up and accuracy degrades honestly — the network can only fit signal that exists.",
+      controls: [
+        { id: "learning_rate", label: "Learning rate", symbol: "η", unit: "", min: 0.05, max: 1, step: 0.05, defaultValue: 0.3, paperValue: 0.3, description: "Gradient descent step size." },
+        { id: "dataset_noise", label: "Dataset noise", symbol: "ε", unit: "", min: 0, max: 0.3, step: 0.01, defaultValue: 0.08, paperValue: 0.08, description: "Pixel flip probability per sample." },
+      ],
+      series: [
+        { id: "loss", label: "Cross-entropy loss", unit: "", color: "#f59e0b" },
+        { id: "accuracy", label: "Training accuracy", unit: "%", color: "#2dd4bf" },
+      ],
+      metrics: [
+        { id: "final_accuracy_pct", label: "Final accuracy", unit: "%", description: "Train accuracy after 30 epochs.", claimId: "c1" },
+        { id: "final_loss", label: "Final loss", unit: "", description: "Cross-entropy after 30 epochs.", claimId: "c2" },
+      ],
+    },
+    simulatorCode: DEEP_MLP_CODE,
     verification: null,
   },
 ];

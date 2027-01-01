@@ -138,7 +138,10 @@ export function verifyLab(
     passedCount: rows.filter((r) => r.pass).length,
     total: rows.length,
     attempts,
-    generatedAt: new Date().toISOString(),
+    // Deterministic: new Date() is rejected during static prerender
+    // (Cache Components). The store overrides this with lab.createdAt
+    // for seeds; the UI does not display generatedAt.
+    generatedAt: new Date(0).toISOString(),
   };
 }
 

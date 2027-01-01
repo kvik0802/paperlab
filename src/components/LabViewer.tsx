@@ -22,6 +22,7 @@ import type { LabBundle, Params, SimulateOutput, VerificationRow } from "@/lib/t
 import { useSimulator } from "./SimulatorRunner";
 import { LabChart } from "./LabChart";
 import { GraphViz } from "./GraphViz";
+import { LayersViz } from "./LayersViz";
 import { PhasePlot } from "./PhasePlot";
 import { SweepExplorer } from "./SweepExplorer";
 import { TexText } from "./TexText";
@@ -580,7 +581,13 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
 
             {vizTab === "time" && (
               <>
-                {manifest.chartKind === "graph" && chartPrimary?.graph ? (
+                {manifest.chartKind === "layers" && chartPrimary?.layers ? (
+                  <LayersViz
+                    layers={chartPrimary.layers}
+                    frames={chartPrimary.frames}
+                    playFrac={playFrac}
+                  />
+                ) : manifest.chartKind === "graph" && chartPrimary?.graph ? (
                   <GraphViz
                     graph={chartPrimary.graph}
                     frames={chartPrimary.frames}

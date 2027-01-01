@@ -61,18 +61,33 @@ export function normalizeOutput(raw: unknown): SimulateOutput {
     if (nodes.length > 0) graph = { nodes, edges };
   }
 
+  let layers: number[] | undefined;
+  if (Array.isArray(obj.layers)) {
+    const parsed = obj.layers.filter(
+      (v): v is number =>
+        typeof v === "number" && Number.isFinite(v) && v >= 1 && v <= 4096,
+    );
+    const sum = parsed.reduce((a, b) => a + b, 0);
+    if (parsed.length >= 2 && parsed.length <= 32 && sum <= 8192) {
+      layers = parsed.map((v) => Math.round(v));
+    }
+  }
+
   let frames: number[][] | undefined;
-  if (graph && Array.isArray(obj.frames)) {
+  if ((graph || layers) && Array.isArray(obj.frames)) {
+    const frameWidth = graph
+      ? graph.nodes.length
+      : layers!.reduce((a, b) => a + b, 0);
     frames = obj.frames
       .filter((f): f is unknown[] => Array.isArray(f))
       .slice(0, 512)
       .map((f) =>
         f
-          .slice(0, graph!.nodes.length)
+          .slice(0, frameWidth)
           .map((v) => (typeof v === "number" && Number.isFinite(v) ? v : 0)),
       );
     if (frames.length === 0) frames = undefined;
   }
 
-  return { x, series, metrics, graph, frames };
+  return { x, series, metrics, graph, frames, layers };
 }
