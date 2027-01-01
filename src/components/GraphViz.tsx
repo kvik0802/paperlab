@@ -23,7 +23,14 @@ export function GraphViz({
     const H = 360;
     const nodes = graph.nodes;
     const withLayer = nodes.filter((n) => typeof n.layer === "number").length;
-    const layered = withLayer >= Math.ceil(nodes.length * 0.8);
+    const distinctLayers = new Set(
+      nodes.map((n) => (typeof n.layer === "number" ? n.layer : -1)),
+    ).size;
+    // Recurrent/single-layer nets (all nodes in one column) render far
+    // better on a ring with chords than as a vertical stack whose
+    // fully-connected edges all overlap on one line.
+    const layered =
+      withLayer >= Math.ceil(nodes.length * 0.8) && distinctLayers >= 2;
 
     const pos = new Map<string, { x: number; y: number }>();
     let groups: Array<{ layer: number; ids: string[] }> = [];
