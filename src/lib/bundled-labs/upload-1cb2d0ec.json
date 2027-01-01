@@ -1,0 +1,240 @@
+{
+  "id": "upload-1cb2d0ec",
+  "sourceType": "upload",
+  "extraction": {
+    "title": "Training a Small Neural Network on XOR",
+    "authors": [
+      "S. Patel",
+      "M. Lindqvist"
+    ],
+    "year": 0,
+    "abstract": "We train a two-layer perceptron with 2 input units, H = 4 hidden tanh units and 1 sigmoid output unit on the XOR problem (inputs (0,0),(0,1),(1,0),(1,1) mapped to outputs 0,1,1,0). Full-batch gradient descent with learning rate eta = 0.5 for 400 epochs drives training accuracy to 100 percent and the mean squared training loss to approximately 0.005.",
+    "summary": "This paper investigates training a small two-layer neural network on the XOR problem using full-batch gradient descent. It demonstrates that sufficient hidden units and an appropriate learning rate are required to avoid local minima like the majority-class trap.",
+    "focusArea": "science",
+    "labKind": "simulation",
+    "isSimulatable": true,
+    "notSimulatableReason": "",
+    "modelDescription": "Hidden pre-activations are computed as z_j = b_j + sum_i x_i * W1[i][j], hidden activations as h_j = tanh(z_j), and the output as y = sigmoid(b + sum_j h_j * W2[j]). Weights and biases are updated by gradient descent on squared error loss with learning rate eta.",
+    "claims": [
+      {
+        "id": "c1",
+        "label": "Training Accuracy (H=4, eta=0.5)",
+        "value": 100,
+        "unit": "percent",
+        "page": 1,
+        "quote": "drives training accuracy to 100 percent",
+        "tolerancePct": 0
+      },
+      {
+        "id": "c2",
+        "label": "Training Loss (H=4, eta=0.5)",
+        "value": 0.005,
+        "unit": "MSE",
+        "page": 1,
+        "quote": "mean squared training loss to approximately 0.005",
+        "tolerancePct": 10
+      },
+      {
+        "id": "c3",
+        "label": "Stalled Accuracy (H=2, eta=0.05)",
+        "value": 75,
+        "unit": "percent",
+        "page": 1,
+        "quote": "eta = 0.05 with H = 2 stalls at 75 percent accuracy",
+        "tolerancePct": 0
+      },
+      {
+        "id": "c4",
+        "label": "Stalled Loss (H=2, eta=0.05)",
+        "value": 0.26,
+        "unit": "MSE",
+        "page": 1,
+        "quote": "loss approximately 0.26",
+        "tolerancePct": 10
+      }
+    ],
+    "parameters": [
+      {
+        "id": "p_H",
+        "label": "Hidden Units",
+        "symbol": "H",
+        "value": 4,
+        "unit": "units",
+        "description": "Number of hidden tanh units in the single hidden layer",
+        "page": 1,
+        "quote": "H = 4 hidden tanh units"
+      },
+      {
+        "id": "p_eta",
+        "label": "Learning Rate",
+        "symbol": "eta",
+        "value": 0.5,
+        "unit": "",
+        "description": "Step size for gradient descent weight updates",
+        "page": 1,
+        "quote": "learning rate eta = 0.5"
+      },
+      {
+        "id": "p_epochs",
+        "label": "Training Epochs",
+        "symbol": "epochs",
+        "value": 400,
+        "unit": "epochs",
+        "description": "Number of full-batch gradient descent iterations",
+        "page": 1,
+        "quote": "for 400 epochs"
+      }
+    ]
+  },
+  "manifest": {
+    "chartTitle": "Training a Small Neural Network on XOR",
+    "xLabel": "Epoch",
+    "xUnit": "epochs",
+    "chartKind": "graph",
+    "explanation": "This simulation trains a two-layer perceptron on the XOR problem using full-batch gradient descent. Observe how sufficient hidden units (H=4) and an appropriate learning rate (eta=0.5) successfully solve XOR, reaching 100 percent accuracy and near-zero loss. Try reducing hidden units to H=2 or learning rate to eta=0.05 to observe the network getting stuck in local minima (the majority-class trap).",
+    "controls": [
+      {
+        "id": "p_H",
+        "label": "Hidden Units",
+        "symbol": "H",
+        "unit": "units",
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "defaultValue": 4,
+        "paperValue": 4,
+        "description": "Number of hidden tanh units in the single hidden layer"
+      },
+      {
+        "id": "p_eta",
+        "label": "Learning Rate",
+        "symbol": "eta",
+        "unit": "",
+        "min": 0.01,
+        "max": 2,
+        "step": 0.01,
+        "defaultValue": 0.5,
+        "paperValue": 0.5,
+        "description": "Step size for gradient descent weight updates"
+      },
+      {
+        "id": "p_epochs",
+        "label": "Training Epochs",
+        "symbol": "epochs",
+        "unit": "",
+        "min": 50,
+        "max": 1000,
+        "step": 50,
+        "defaultValue": 400,
+        "paperValue": 400,
+        "description": "Number of full-batch gradient descent iterations"
+      }
+    ],
+    "series": [
+      {
+        "id": "accuracy",
+        "label": "Training Accuracy",
+        "unit": "percent",
+        "color": "#2dd4bf"
+      },
+      {
+        "id": "loss",
+        "label": "Training Loss",
+        "unit": "MSE",
+        "color": "#f472b6"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "m_acc",
+        "label": "Final Training Accuracy",
+        "unit": "percent",
+        "description": "Final accuracy achieved with current settings",
+        "claimId": "c1"
+      },
+      {
+        "id": "m_loss",
+        "label": "Final Training Loss",
+        "unit": "MSE",
+        "description": "Final mean squared error with current settings",
+        "claimId": "c2"
+      },
+      {
+        "id": "m_acc_stalled",
+        "label": "Stalled Accuracy (H=2, eta=0.05)",
+        "unit": "percent",
+        "description": "Accuracy when trapped in local minimum",
+        "claimId": "c3"
+      },
+      {
+        "id": "m_loss_stalled",
+        "label": "Stalled Loss (H=2, eta=0.05)",
+        "unit": "MSE",
+        "description": "Loss when trapped in local minimum",
+        "claimId": "c4"
+      }
+    ]
+  },
+  "simulatorCode": "function simulate(params) { const H = Math.round(params.p_H || 4); const eta = params.p_eta || 0.5; const epochs = Math.round(params.p_epochs || 400); function runNN(nH, nEta, nEpochs) { const X = [[0,0], [0,1], [1,0], [1,1]]; const Y = [0, 1, 1, 0]; let W1 = Array(2).fill(0).map((_, i) => Array(nH).fill(0).map((_, j) => Math.sin((i+1)*(j+1)*3.7) * 1.2)); let b1 = Array(nH).fill(0).map((_, j) => Math.cos(j*2.1) * 0.5); let W2 = Array(nH).fill(0).map((_, j) => Math.cos((j+1)*4.2) * 1.2); let b2 = 0.0; const gridPoints = Math.min(nEpochs, 200); const stepSize = Math.max(1, Math.floor(nEpochs / gridPoints)); const xGrid = []; const lossSeries = []; const accSeries = []; const frames = []; for(let ep=0; ep<=nEpochs; ep++) { let totalLoss = 0; let correct = 0; let dW1 = Array(2).fill(0).map(()=>Array(nH).fill(0)); let db1 = Array(nH).fill(0); let dW2 = Array(nH).fill(0); let db2 = 0; let sampleActs = null; for(let n=0; n<4; n++) { let x = X[n]; let y_true = Y[n]; let z1 = [], h1 = []; for(let j=0; j<nH; j++) { let sum = b1[j] + x[0]*W1[0][j] + x[1]*W1[1][j]; z1.push(sum); h1.push(Math.tanh(sum)); } let z2 = b2; for(let j=0; j<nH; j++) z2 += h1[j]*W2[j]; let y_pred = 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z2)))); let err = y_pred - y_true; totalLoss += err * err; if((y_pred >= 0.5 ? 1 : 0) === y_true) correct++; let d_z2 = 2 * err * y_pred * (1 - y_pred); db2 += d_z2; for(let j=0; j<nH; j++) { dW2[j] += d_z2 * h1[j]; let d_h1 = d_z2 * W2[j]; let d_z1 = d_h1 * (1 - h1[j]*h1[j]); db1[j] += d_z1; dW1[0][j] += d_z1 * x[0]; dW1[1][j] += d_z1 * x[1]; } if(n === 1) { let acts = [x[0], x[1]]; for(let j=0; j<4; j++) { acts.push(j < nH ? (h1[j]+1)/2 : 0); } acts.push(y_pred); sampleActs = acts; } } totalLoss /= 4; let accuracy = (correct / 4) * 100; b2 -= nEta * (db2 / 4); for(let j=0; j<nH; j++) { W2[j] -= nEta * (dW2[j] / 4); b1[j] -= nEta * (db1[j] / 4); W1[0][j] -= nEta * (dW1[0][j] / 4); W1[1][j] -= nEta * (dW1[1][j] / 4); } if(ep % stepSize === 0 || ep === nEpochs) { xGrid.push(ep); lossSeries.push(totalLoss); accSeries.push(accuracy); frames.push(sampleActs || [0,0.5,0.5,0.5,0.5,0.5,0.5]); } } return { x: xGrid, loss: lossSeries, acc: accSeries, frames, finalAcc: accSeries[accSeries.length-1], finalLoss: lossSeries[lossSeries.length-1] }; } const mainRun = runNN(H, eta, epochs); const stalledRun = runNN(2, 0.05, 400); const nodes = [ {id: \"i0\", label: \"Input 1\", layer: 0}, {id: \"i1\", label: \"Input 2\", layer: 0}, {id: \"h0\", label: \"Hidden 1\", layer: 1}, {id: \"h1\", label: \"Hidden 2\", layer: 1}, {id: \"h2\", label: \"Hidden 3\", layer: 1}, {id: \"h3\", label: \"Hidden 4\", layer: 1}, {id: \"out\", label: \"Output\", layer: 2} ]; const edges = [ [\"i0\", \"h0\"], [\"i0\", \"h1\"], [\"i0\", \"h2\"], [\"i0\", \"h3\"], [\"i1\", \"h0\"], [\"i1\", \"h1\"], [\"i1\", \"h2\"], [\"i1\", \"h3\"], [\"h0\", \"out\"], [\"h1\", \"out\"], [\"h2\", \"out\"], [\"h3\", \"out\"] ]; return { x: mainRun.x, series: { accuracy: mainRun.acc, loss: mainRun.loss }, metrics: { m_acc: mainRun.finalAcc, m_loss: mainRun.finalLoss, m_acc_stalled: stalledRun.finalAcc, m_loss_stalled: stalledRun.finalLoss }, graph: { nodes, edges }, frames: mainRun.frames }; }",
+  "verification": {
+    "rows": [
+      {
+        "claimId": "c1",
+        "label": "Training Accuracy (H=4, eta=0.5)",
+        "paperValue": 100,
+        "simValue": 100,
+        "unit": "percent",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "drives training accuracy to 100 percent",
+        "metricId": "m_acc"
+      },
+      {
+        "claimId": "c2",
+        "label": "Training Loss (H=4, eta=0.5)",
+        "paperValue": 0.005,
+        "simValue": 0.0053017438622194905,
+        "unit": "MSE",
+        "tolerancePct": 10,
+        "errorPct": 6.034877244389808,
+        "pass": true,
+        "page": 1,
+        "quote": "mean squared training loss to approximately 0.005",
+        "metricId": "m_loss"
+      },
+      {
+        "claimId": "c3",
+        "label": "Stalled Accuracy (H=2, eta=0.05)",
+        "paperValue": 75,
+        "simValue": 75,
+        "unit": "percent",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "eta = 0.05 with H = 2 stalls at 75 percent accuracy",
+        "metricId": "m_acc_stalled"
+      },
+      {
+        "claimId": "c4",
+        "label": "Stalled Loss (H=2, eta=0.05)",
+        "paperValue": 0.26,
+        "simValue": 0.22333695357537742,
+        "unit": "MSE",
+        "tolerancePct": 10,
+        "errorPct": 14.10117170177792,
+        "pass": false,
+        "page": 1,
+        "quote": "loss approximately 0.26",
+        "metricId": "m_loss_stalled"
+      }
+    ],
+    "passedCount": 3,
+    "total": 4,
+    "attempts": 3,
+    "generatedAt": "2027-01-01T15:35:06.377Z"
+  },
+  "createdAt": "2027-01-01T15:35:06.377Z"
+}

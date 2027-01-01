@@ -27,5 +27,52 @@ export function normalizeOutput(raw: unknown): SimulateOutput {
   if (Object.keys(series).length === 0) {
     throw new Error("Simulator returned no series.");
   }
-  return { x, series, metrics };
+
+  // Optional graph/frames (domain-native diagrams): sanitize + cap.
+  let graph: SimulateOutput["graph"];
+  const graphRaw = obj.graph as
+    | { nodes?: unknown; edges?: unknown }
+    | undefined;
+  if (graphRaw && Array.isArray(graphRaw.nodes) && Array.isArray(graphRaw.edges)) {
+    const nodes = graphRaw.nodes
+      .filter(
+        (n): n is Record<string, unknown> =>
+          !!n && typeof n === "object" && typeof (n as { id?: unknown }).id === "string",
+      )
+      .slice(0, 128)
+      .map((n) => ({
+        id: String(n.id),
+        label: typeof n.label === "string" ? n.label : undefined,
+        layer:
+          typeof n.layer === "number" && Number.isFinite(n.layer)
+            ? Math.round(n.layer)
+            : undefined,
+      }));
+    const validIds = new Set(nodes.map((n) => n.id));
+    const edges = graphRaw.edges
+      .filter(
+        (e): e is [string, string] =>
+          Array.isArray(e) &&
+          validIds.has(String(e[0])) &&
+          validIds.has(String(e[1])),
+      )
+      .slice(0, 2000)
+      .map((e) => [String(e[0]), String(e[1])] as [string, string]);
+    if (nodes.length > 0) graph = { nodes, edges };
+  }
+
+  let frames: number[][] | undefined;
+  if (graph && Array.isArray(obj.frames)) {
+    frames = obj.frames
+      .filter((f): f is unknown[] => Array.isArray(f))
+      .slice(0, 512)
+      .map((f) =>
+        f
+          .slice(0, graph!.nodes.length)
+          .map((v) => (typeof v === "number" && Number.isFinite(v) ? v : 0)),
+      );
+    if (frames.length === 0) frames = undefined;
+  }
+
+  return { x, series, metrics, graph, frames };
 }

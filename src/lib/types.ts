@@ -84,7 +84,7 @@ export const ManifestSchema = z.object({
   chartTitle: z.string(),
   xLabel: z.string(),
   xUnit: z.string().default(""),
-  chartKind: z.enum(["line", "points"]).default("line"),
+  chartKind: z.enum(["line", "points", "graph"]).default("line"),
   explanation: z.string().default(""),
   controls: z.array(ControlSchema).min(1),
   series: z.array(SeriesDefSchema).min(1),
@@ -108,10 +108,25 @@ export type BuildResult = z.infer<typeof BuildSchema>;
 /*             metrics: Record<metricId, number> }                     */
 /* ------------------------------------------------------------------ */
 
+export interface GraphNode {
+  id: string;
+  label?: string;
+  layer?: number;
+}
+
+export interface SimulateGraph {
+  nodes: GraphNode[];
+  edges: Array<[string, string]>;
+}
+
 export interface SimulateOutput {
   x?: number[];
   series: Record<string, number[]>;
   metrics: Record<string, number>;
+  /** Optional domain-native diagram (network architecture, process loop). */
+  graph?: SimulateGraph;
+  /** Per-step node activations aligned with x: frames[i][nodeIndex] in [0,1]. */
+  frames?: number[][];
 }
 
 export type Params = Record<string, number>;
@@ -236,7 +251,7 @@ export const BUILD_JSON_SCHEMA = {
         chartTitle: { type: "string" },
         xLabel: { type: "string" },
         xUnit: { type: "string" },
-        chartKind: { type: "string", enum: ["line", "points"] },
+        chartKind: { type: "string", enum: ["line", "points", "graph"] },
         explanation: { type: "string" },
         controls: {
           type: "array",

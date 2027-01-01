@@ -21,6 +21,7 @@ import {
 import type { LabBundle, Params, SimulateOutput, VerificationRow } from "@/lib/types";
 import { useSimulator } from "./SimulatorRunner";
 import { LabChart } from "./LabChart";
+import { GraphViz } from "./GraphViz";
 import { PhasePlot } from "./PhasePlot";
 import { SweepExplorer } from "./SweepExplorer";
 import { TexText } from "./TexText";
@@ -579,14 +580,22 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
 
             {vizTab === "time" && (
               <>
-                <LabChart
-                  manifest={manifest}
-                  primary={chartPrimary}
-                  overlay={chartOverlay}
-                  overlayLabel={cfActive ? "your settings" : "paper values"}
-                  primaryLabel={cfActive ? "counterfactual" : undefined}
-                  playheadX={playhead.x}
-                />
+                {manifest.chartKind === "graph" && chartPrimary?.graph ? (
+                  <GraphViz
+                    graph={chartPrimary.graph}
+                    frames={chartPrimary.frames}
+                    playFrac={playFrac}
+                  />
+                ) : (
+                  <LabChart
+                    manifest={manifest}
+                    primary={chartPrimary}
+                    overlay={chartOverlay}
+                    overlayLabel={cfActive ? "your settings" : "paper values"}
+                    primaryLabel={cfActive ? "counterfactual" : undefined}
+                    playheadX={playhead.x}
+                  />
+                )}
                 {chartPrimary && (
                   <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
                     {manifest.series.map((s) => {

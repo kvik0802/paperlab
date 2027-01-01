@@ -82,6 +82,23 @@ gate with revert-on-reject. Caveat: Flash extraction is conservative
 quota reset for the richer claim set (1/4 acceptance, per-round
 table, model-solved counts, loss trajectory).
 
+## Domain graph mode — synthetic NN paper + seed MLP
+
+User request: papers should visualize *their subject* (e.g. a neural
+network's live wiring), not only generic curves. Added `chartKind:
+"graph"`: simulator may additionally return `graph{nodes,edges}` +
+`frames[][]` activations aligned with x; renderer lays out layers
+(or a ring for process loops) and lights nodes by activation at the
+shared playhead.
+
+- Hand-built seed `seed-xor-mlp`: real 2→4→1 tanh MLP trained by
+  full-batch GD in-browser; final accuracy 100%, loss 0.0052;
+  weak settings (lr 0.05, H=2) correctly stall at 75%.
+- Synthetic NN paper (auto-builder, Flash-Lite): builder chose
+  `chartKind:"graph"` itself, implemented training code with
+  graph+frames; **3/4 claims** (stalled-loss 0.223 vs paper 0.26
+  failed honestly at 14% err). Lab `upload-1cb2d0ec`, bundled.
+
 ## Universal extraction (explorer labs) — arXiv:1708.05296 A Survey of Parallel A*
 
 Pure survey (718KB), previously would have been declined. Now:

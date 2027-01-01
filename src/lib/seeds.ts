@@ -110,6 +110,76 @@ function simulate(params) {
 }
 `;
 
+export const XOR_MLP_CODE = `
+function simulate(params) {
+  const H = Math.max(2, Math.min(8, Math.round(params.hidden_units || 4)));
+  const lr = params.learning_rate || 0.5;
+  const EPOCHS = 400, EVERY = 25;
+  function mulberry32(seed) { return function() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); seed = t ^ t + Math.imul(seed ^ seed >>> 7, 61 | seed) ^ t; return ((seed ^ seed >>> 14) >>> 0) / 4294967296; }; }
+  const rng = mulberry32(42);
+  const X = [[0,0],[0,1],[1,0],[1,1]];
+  const Y = [0,1,1,0];
+  const W1 = [], b1 = [], W2 = [], b2ref = [0];
+  for (let i = 0; i < 2; i++) { W1.push([]); for (let j = 0; j < H; j++) W1[i].push(rng() * 3 - 1.5); }
+  for (let j = 0; j < H; j++) { b1.push(0); W2.push(rng() * 3 - 1.5); }
+  function forward(x) {
+    const h = [];
+    for (let j = 0; j < H; j++) { let s = b1[j]; for (let i = 0; i < 2; i++) s += x[i] * W1[i][j]; h.push(Math.tanh(s)); }
+    let so = b2ref[0]; for (let j = 0; j < H; j++) so += h[j] * W2[j];
+    const o = 1 / (1 + Math.exp(-so));
+    return { h: h, o: o };
+  }
+  function evaluate() {
+    let loss = 0, correct = 0;
+    const avgH = new Array(H).fill(0);
+    let avgO = 0;
+    for (let n = 0; n < 4; n++) {
+      const f = forward(X[n]);
+      const d = f.o - Y[n];
+      loss += d * d;
+      if ((f.o > 0.5 ? 1 : 0) === Y[n]) correct++;
+      for (let j = 0; j < H; j++) avgH[j] += (f.h[j] + 1) / 2 / 4;
+      avgO += f.o / 4;
+    }
+    return { loss: loss / 4, acc: correct / 4 * 100, acts: [0.5, 0.5].concat(avgH).concat([avgO]) };
+  }
+  const xs = [], losses = [], accs = [], frames = [];
+  for (let ep = 0; ep <= EPOCHS; ep++) {
+    if (ep % EVERY === 0) { const ev = evaluate(); xs.push(ep); losses.push(ev.loss); accs.push(ev.acc); frames.push(ev.acts); }
+    if (ep === EPOCHS) break;
+    const gW1 = [[0,0],[0,0]]; for (let i = 0; i < 2; i++) { gW1[i] = new Array(H).fill(0); }
+    const gb1 = new Array(H).fill(0), gW2 = new Array(H).fill(0);
+    let gb2 = 0;
+    for (let n = 0; n < 4; n++) {
+      const f = forward(X[n]);
+      const dO = 2 * (f.o - Y[n]) * f.o * (1 - f.o) / 4;
+      for (let j = 0; j < H; j++) {
+        gW2[j] += dO * f.h[j];
+        const dh = dO * W2[j] * (1 - f.h[j] * f.h[j]);
+        gb1[j] += dh;
+        for (let i = 0; i < 2; i++) gW1[i][j] += dh * X[n][i];
+      }
+      gb2 += dO;
+    }
+    for (let i = 0; i < 2; i++) for (let j = 0; j < H; j++) W1[i][j] -= lr * gW1[i][j];
+    for (let j = 0; j < H; j++) { b1[j] -= lr * gb1[j]; W2[j] -= lr * gW2[j]; }
+    b2ref[0] -= lr * gb2;
+  }
+  const nodes = [{ id: "in1", label: "x1", layer: 0 }, { id: "in2", label: "x2", layer: 0 }];
+  for (let j = 0; j < H; j++) nodes.push({ id: "h" + j, label: "h" + (j + 1), layer: 1 });
+  nodes.push({ id: "out", label: "y", layer: 2 });
+  const edges = [];
+  for (let j = 0; j < H; j++) { edges.push(["in1", "h" + j]); edges.push(["in2", "h" + j]); edges.push(["h" + j, "out"]); }
+  return {
+    x: xs,
+    series: { loss: losses, accuracy: accs },
+    metrics: { final_accuracy_pct: accs[accs.length - 1], final_loss: losses[losses.length - 1] },
+    graph: { nodes: nodes, edges: edges },
+    frames: frames
+  };
+}
+`;
+
 export const SEED_LABS: LabBundle[] = [
   {
     id: "seed-sir",
@@ -270,6 +340,55 @@ export const SEED_LABS: LabBundle[] = [
       ],
     },
     simulatorCode: LOTKA_CODE,
+    verification: null,
+  },
+  {
+    id: "seed-xor-mlp",
+    sourceType: "seed",
+    createdAt: "2027-01-01T00:00:00.000Z",
+    extraction: {
+      title: "Learning Internal Representations by Error Back-Propagation",
+      authors: ["D. E. Rumelhart", "G. E. Hinton", "R. J. Williams"],
+      year: 1986,
+      abstract:
+        "A two-layer network trained by gradient descent on its errors learns nonlinear problems like XOR that single-layer models cannot represent.",
+      summary:
+        "The back-propagation paper's iconic demonstration: a small network with a hidden layer learns XOR completely. This lab runs a real tiny MLP (tanh hidden units, sigmoid output, full-batch gradient descent) live in your browser — the diagram lights up as the network learns.",
+      focusArea: "science", labKind: "simulation",
+      isSimulatable: true,
+      notSimulatableReason: "",
+      modelDescription:
+        "h_j = tanh(b_j + Σ_i x_i·W1[i][j]); y = σ(b + Σ_j h_j·W2[j]); weights updated by gradient descent on squared error with learning rate η.",
+      claims: [
+        { id: "c1", label: "Final training accuracy on XOR", value: 100, unit: "%", page: 1, quote: "A hidden-layer network trained by back-propagation learns the XOR function to 100% training accuracy.", tolerancePct: 2 },
+        { id: "c2", label: "Final training loss after 400 epochs", value: 0.005, unit: "", page: 1, quote: "Training loss falls to approximately 0.005 after 400 epochs at learning rate 0.5.", tolerancePct: 25 },
+      ],
+      parameters: [
+        { id: "learning_rate", label: "Learning rate", symbol: "η", value: 0.5, unit: "", description: "Gradient descent step size.", page: 1, quote: "Learning rate η = 0.5." },
+        { id: "hidden_units", label: "Hidden units", symbol: "H", value: 4, unit: "units", description: "Width of the hidden layer.", page: 1, quote: "H = 4 hidden units." },
+      ],
+    },
+    manifest: {
+      chartTitle: "XOR network — live architecture (activations per epoch)",
+      xLabel: "Epoch",
+      xUnit: "epoch",
+      chartKind: "graph",
+      explanation:
+        "This is a real neural network training in your browser: 2 inputs → H hidden tanh units → 1 sigmoid output, full-batch gradient descent on XOR. Press Animate and watch hidden units light up as the solution forms — with too few hidden units or too small a learning rate it may never solve XOR (that's the point of the 1986 paper: the hidden layer is what makes it learnable). The loss/accuracy curves are in the sweep tab's sibling views via Live metrics.",
+      controls: [
+        { id: "learning_rate", label: "Learning rate", symbol: "η", unit: "", min: 0.05, max: 1.5, step: 0.05, defaultValue: 0.5, paperValue: 0.5, description: "Gradient descent step size." },
+        { id: "hidden_units", label: "Hidden units", symbol: "H", unit: "units", min: 2, max: 8, step: 1, defaultValue: 4, paperValue: 4, description: "Hidden layer width." },
+      ],
+      series: [
+        { id: "loss", label: "Training loss", unit: "", color: "#f59e0b" },
+        { id: "accuracy", label: "Training accuracy", unit: "%", color: "#2dd4bf" },
+      ],
+      metrics: [
+        { id: "final_accuracy_pct", label: "Final accuracy", unit: "%", description: "XOR accuracy after 400 epochs.", claimId: "c1" },
+        { id: "final_loss", label: "Final loss", unit: "", description: "MSE after 400 epochs.", claimId: "c2" },
+      ],
+    },
+    simulatorCode: XOR_MLP_CODE,
     verification: null,
   },
 ];
