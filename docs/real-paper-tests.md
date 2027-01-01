@@ -58,6 +58,13 @@ Fixes applied after this test:
 - **Fixes:** truncated/invalid JSON is now retryable; a crashed
   attempt keeps the best lab instead of failing the run.
 
+Re-run same paper via Flash-Lite fallback (Helium quota exhausted):
+extract 51s (3 claims, 2 params — Flash is more conservative than
+Helium's 12 claims), build 48s, **3/3 reproduced first attempt,
+100s total**. Controls causal (system size, asymmetry, prey growth);
+metric errors 0% / 2.4% / 4.6% — emergent, not echoes. Lab:
+`arxiv-0905-3728` (prey/predator series → phase-plot spirals).
+
 ## ⚠️ Free-tier daily quota (critical constraint)
 
 Helium free tier: **20 requests/day** (error: "limit: 20 requests per
