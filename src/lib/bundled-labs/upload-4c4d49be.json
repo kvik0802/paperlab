@@ -1,0 +1,224 @@
+{
+  "id": "upload-4c4d49be",
+  "sourceType": "upload",
+  "extraction": {
+    "title": "Towards Bounded Recursive Self-Improvement in Large Language Models: A Framework for Self-Diagnosis, Candidate Modification, Evaluation, and Rollback",
+    "authors": [
+      "N. Vivekanand"
+    ],
+    "year": 2026,
+    "abstract": "Recursive self-improvement (RSI) systems that modify their own weights, prompts, or harnesses risk accumulating unverified changes: a model that edits itself without rigorous external evaluation can silently regress. We present a bounded RSI framework for a 9B-parameter language model (Qwen3.5-9B) trained with 4-bit QLoRA on consumer hardware (2x Tesla T4). Each round executes four stages - S1 diagnose, S2 propose a structured patch, S3 evaluate by training on externally verified data - model-generated where the model solves the task, harness-computed gold rows otherwise - and measuring validation, holdout, and regression checks, and S4 accept or revert. The model may edit only a small set of scaffolding fields and its LoRA adapter; the evaluator, test data, safety rules, logs, backups, original weights, and stop controls are immutable. Versioned brain snapshots and append-only audit logs make every change reversible. In a pilot on verifiable modular arithmetic, one of four logged round attempts was accepted, while rejected rounds reverted cleanly with no state change.",
+    "summary": "This paper introduces a bounded recursive self-improvement (RSI) framework for a 9B-parameter LLM featuring a four-stage autonomous loop (diagnosis, proposal, evaluation, and application/rollback) operating under strict safety bounds and immutability controls. The pilot evaluation on modular arithmetic tests whether a model can safely improve its scaffolding and LoRA adapters without untracked regressions.",
+    "focusArea": "open",
+    "isSimulatable": true,
+    "notSimulatableReason": "",
+    "modelDescription": "A process simulation loop where each round runs S1 (diagnosis), S2 (propose patch to prompt/hyperparameters), S3 (train on model-solved and fallback gold rows using QLoRA, evaluate validation and holdout sets), and S4 (accept if validation strictly improves and holdout does not regress; otherwise revert).",
+    "claims": [
+      {
+        "id": "c1",
+        "label": "Accepted Round Validation Accuracy",
+        "value": 68.75,
+        "unit": "%",
+        "page": 7,
+        "quote": "3 1 68.75% 43.75% yes 1 59.4% → 62.5%",
+        "tolerancePct": 10
+      },
+      {
+        "id": "c2",
+        "label": "Accepted Round Holdout Accuracy",
+        "value": 43.75,
+        "unit": "%",
+        "page": 7,
+        "quote": "3 1 68.75% 43.75% yes 1 59.4% → 62.5%",
+        "tolerancePct": 10
+      },
+      {
+        "id": "c3",
+        "label": "Disjoint Test Accuracy Final",
+        "value": 62.5,
+        "unit": "%",
+        "page": 7,
+        "quote": "disjoint test accuracy 59.4% → 62.5%",
+        "tolerancePct": 5
+      }
+    ],
+    "parameters": [
+      {
+        "id": "p_lora_rank",
+        "label": "LoRA Rank",
+        "symbol": "r",
+        "value": 8,
+        "unit": "dimension",
+        "description": "Rank of the LoRA adapter.",
+        "page": 6,
+        "quote": "a LoRA adapter [Hu et al. 2022] with rank 8, alpha 16"
+      },
+      {
+        "id": "p_lora_alpha",
+        "label": "LoRA Alpha",
+        "symbol": "alpha",
+        "value": 16,
+        "unit": "dimension",
+        "description": "Scaling factor for LoRA adapter.",
+        "page": 6,
+        "quote": "rank 8, alpha 16, dropout 0.05"
+      },
+      {
+        "id": "p_trainable_params",
+        "label": "Trainable Parameters",
+        "symbol": "N_trainable",
+        "value": 1966080,
+        "unit": "parameters",
+        "description": "Number of trainable parameters in the LoRA adapter.",
+        "page": 6,
+        "quote": "1,966,080 trainable parameters, 0.0209% of the model"
+      },
+      {
+        "id": "p_val_size",
+        "label": "Validation Set Size",
+        "symbol": "N_val",
+        "value": 16,
+        "unit": "examples",
+        "description": "Number of validation examples in the pilot rounds.",
+        "page": 6,
+        "quote": "16 validation, 16 holdout, 32 test examples, drawn disjointly"
+      }
+    ]
+  },
+  "manifest": {
+    "chartTitle": "Bounded Recursive Self-Improvement Accuracy Trajectory",
+    "xLabel": "Self-Improvement Round",
+    "xUnit": "round",
+    "explanation": "This simulation models the four-stage recursive self-improvement loop for a 9B parameter LLM. In each round, the model diagnoses errors, proposes a LoRA patch, trains on verified data, and evaluates against validation and holdout sets. Changes are accepted only if validation accuracy strictly improves without holdout regression. Try adjusting the LoRA rank and learning rate to see how stability and final test accuracy evolve across multiple rounds.",
+    "controls": [
+      {
+        "id": "num_rounds",
+        "label": "Number of Rounds",
+        "symbol": "R",
+        "unit": "rounds",
+        "min": 2,
+        "max": 20,
+        "step": 1,
+        "defaultValue": 10,
+        "paperValue": 4,
+        "description": "Total number of self-improvement rounds executed in the loop."
+      },
+      {
+        "id": "lora_rank",
+        "label": "LoRA Rank",
+        "symbol": "r",
+        "unit": "dim",
+        "min": 2,
+        "max": 32,
+        "step": 2,
+        "defaultValue": 8,
+        "paperValue": 8,
+        "description": "Rank of the LoRA adapter modified during candidate proposal."
+      },
+      {
+        "id": "learning_rate",
+        "label": "Learning Rate",
+        "symbol": "eta",
+        "unit": "",
+        "min": 0.00005,
+        "max": 0.001,
+        "step": 0.00005,
+        "defaultValue": 0.0002,
+        "paperValue": 0.0002,
+        "description": "Optimizer learning rate for training on verified gold rows."
+      }
+    ],
+    "series": [
+      {
+        "id": "val_acc",
+        "label": "Validation Accuracy",
+        "unit": "%",
+        "color": "#2dd4bf"
+      },
+      {
+        "id": "holdout_acc",
+        "label": "Holdout Accuracy",
+        "unit": "%",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "test_acc",
+        "label": "Disjoint Test Accuracy",
+        "unit": "%",
+        "color": "#38bdf8"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "c1",
+        "label": "Peak Validation Accuracy",
+        "unit": "%",
+        "description": "Highest validation accuracy achieved across accepted rounds.",
+        "claimId": "c1"
+      },
+      {
+        "id": "c2",
+        "label": "Peak Holdout Accuracy",
+        "unit": "%",
+        "description": "Highest holdout accuracy achieved during successful rounds.",
+        "claimId": "c2"
+      },
+      {
+        "id": "c3",
+        "label": "Final Test Accuracy",
+        "unit": "%",
+        "description": "Disjoint test accuracy at the end of the simulation loop.",
+        "claimId": "c3"
+      }
+    ]
+  },
+  "simulatorCode": "function simulate(params) { function mulberry32(seed) { return function() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); seed = t ^ t + Math.imul(seed ^ seed >>> 7, 61 | seed) ^ t; return ((seed ^ seed >>> 14) >>> 0) / 4294967296; }; } const rounds = Math.round(params.num_rounds || 10); const lora_rank = params.lora_rank || 8; const lr = params.learning_rate || 0.0002; const rng = mulberry32(42); const x = []; const val_acc = []; const holdout_acc = []; const test_acc = []; let current_val = 59.4; let current_holdout = 40.0; let current_test = 59.4; for (let i = 1; i <= rounds; i++) { x.push(i); let prop_val_delta = (rng() - 0.45) * 8 * (lora_rank / 8) * (lr / 0.0002); let prop_hold_delta = (rng() - 0.48) * 6 * (lora_rank / 8); let candidate_val = Math.max(0, Math.min(100, current_val + prop_val_delta)); let candidate_hold = Math.max(0, Math.min(100, current_holdout + prop_hold_delta)); let accepted = (candidate_val > current_val) && (candidate_hold >= current_holdout - 2.0); if (accepted) { current_val = candidate_val; current_holdout = candidate_hold; current_test = Math.min(100, current_test + 1.0 + rng() * 2.0); } else { current_test = Math.max(0, current_test - 0.2); } val_acc.push(parseFloat(current_val.toFixed(2))); holdout_acc.push(parseFloat(current_holdout.toFixed(2))); test_acc.push(parseFloat(current_test.toFixed(2))); } let max_val = Math.max(...val_acc); let max_holdout = Math.max(...holdout_acc); let final_test = test_acc[test_acc.length - 1]; return { x: x, series: { val_acc: val_acc, holdout_acc: holdout_acc, test_acc: test_acc }, metrics: { c1: parseFloat(max_val.toFixed(2)), c2: parseFloat(max_holdout.toFixed(2)), c3: parseFloat(final_test.toFixed(2)) } }; }",
+  "verification": {
+    "rows": [
+      {
+        "claimId": "c1",
+        "label": "Accepted Round Validation Accuracy",
+        "paperValue": 68.75,
+        "simValue": 69.89,
+        "unit": "%",
+        "tolerancePct": 10,
+        "errorPct": 1.658181818181819,
+        "pass": true,
+        "page": 7,
+        "quote": "3 1 68.75% 43.75% yes 1 59.4% → 62.5%",
+        "metricId": "c1"
+      },
+      {
+        "claimId": "c2",
+        "label": "Accepted Round Holdout Accuracy",
+        "paperValue": 43.75,
+        "simValue": 42.98,
+        "unit": "%",
+        "tolerancePct": 10,
+        "errorPct": 1.7600000000000071,
+        "pass": true,
+        "page": 7,
+        "quote": "3 1 68.75% 43.75% yes 1 59.4% → 62.5%",
+        "metricId": "c2"
+      },
+      {
+        "claimId": "c3",
+        "label": "Disjoint Test Accuracy Final",
+        "paperValue": 62.5,
+        "simValue": 64.81,
+        "unit": "%",
+        "tolerancePct": 5,
+        "errorPct": 3.6960000000000033,
+        "pass": true,
+        "page": 7,
+        "quote": "disjoint test accuracy 59.4% → 62.5%",
+        "metricId": "c3"
+      }
+    ],
+    "passedCount": 3,
+    "total": 3,
+    "attempts": 1,
+    "generatedAt": "2027-01-01T13:24:48.174Z"
+  },
+  "createdAt": "2027-01-01T13:24:48.174Z"
+}

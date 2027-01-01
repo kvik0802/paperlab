@@ -1,0 +1,317 @@
+{
+  "id": "upload-a010e63a",
+  "sourceType": "upload",
+  "extraction": {
+    "title": "A Simple SIR Model for Campus Influenza",
+    "authors": [
+      "A. Rahman",
+      "J. Okafor"
+    ],
+    "year": 0,
+    "abstract": "We study influenza spread in a closed campus population using the classic Kermack-McKendrick SIR compartmental model. The population of N = 100,000 students is divided into susceptible (S), infectious (I) and recovered (R) groups. Infection spreads at transmission rate beta = 1.2 per week and students recover at rate gamma = 0.5 per week, so the mean infectious period is 1/gamma = 2 weeks. The epidemic is seeded with I0 = 10 initially infectious students.",
+    "summary": "This paper models the spread of influenza across a closed university campus of 100,000 students using the classic Kermack-McKendrick SIR differential equation model. Using fixed transmission and recovery rates, it calculates key epidemic metrics including the basic reproduction number, herd immunity threshold, peak timing, peak prevalence, and final attack rate over 52 weeks. It shows that an outbreak can take off rapidly in a fully susceptible population unless interventions reduce transmission below the recovery rate.",
+    "focusArea": "science",
+    "isSimulatable": true,
+    "notSimulatableReason": "",
+    "modelDescription": "Classic Kermack-McKendrick SIR compartmental ODE model with conservation S + I + R = N: dS/dt = -beta * S * I / N; dI/dt = beta * S * I / N - gamma * I; dR/dt = gamma * I. Integrated numerically over 52 weeks starting from I(0) = I0, R(0) = 0, and S(0) = N - I0.",
+    "claims": [
+      {
+        "id": "c1",
+        "label": "Basic reproduction number (R0)",
+        "value": 2.4,
+        "unit": "",
+        "page": 2,
+        "quote": "The basic reproduction number is R0 = beta / gamma = 2.4.",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c2",
+        "label": "Herd immunity threshold",
+        "value": 58.3,
+        "unit": "%",
+        "page": 2,
+        "quote": "The herd immunity threshold is 1 - 1/R0 = 58.3 percent",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c3",
+        "label": "Time of peak prevalence",
+        "value": 14,
+        "unit": "weeks",
+        "page": 2,
+        "quote": "prevalence I(t) peaks at week 14",
+        "tolerancePct": 5
+      },
+      {
+        "id": "c4",
+        "label": "Peak infectious prevalence",
+        "value": 21.8,
+        "unit": "%",
+        "page": 2,
+        "quote": "about 21.8 percent of the population is simultaneously infectious.",
+        "tolerancePct": 2
+      },
+      {
+        "id": "c5",
+        "label": "Final attack rate at week 52",
+        "value": 87.9,
+        "unit": "%",
+        "page": 2,
+        "quote": "By week 52 approximately 87.9 percent of the population has been infected at some point (the final attack rate).",
+        "tolerancePct": 2
+      }
+    ],
+    "parameters": [
+      {
+        "id": "p_N",
+        "label": "Total population",
+        "symbol": "N",
+        "value": 100000,
+        "unit": "students",
+        "description": "Closed campus population divided into susceptible, infectious, and recovered groups.",
+        "page": 1,
+        "quote": "The population of N = 100,000 students"
+      },
+      {
+        "id": "p_beta",
+        "label": "Transmission rate",
+        "symbol": "beta",
+        "value": 1.2,
+        "unit": "per week",
+        "description": "Rate at which infection spreads from infectious to susceptible individuals.",
+        "page": 1,
+        "quote": "transmission rate beta = 1.2 per week"
+      },
+      {
+        "id": "p_gamma",
+        "label": "Recovery rate",
+        "symbol": "gamma",
+        "value": 0.5,
+        "unit": "per week",
+        "description": "Rate at which infectious students recover, corresponding to a mean infectious period of 1/gamma = 2 weeks.",
+        "page": 1,
+        "quote": "students recover at rate gamma = 0.5 per week"
+      },
+      {
+        "id": "p_I0",
+        "label": "Initially infectious students",
+        "symbol": "I0",
+        "value": 10,
+        "unit": "students",
+        "description": "Number of initially infectious students seeding the epidemic at t = 0.",
+        "page": 1,
+        "quote": "The epidemic is seeded with I0 = 10 initially infectious students."
+      },
+      {
+        "id": "p_T",
+        "label": "Simulation duration",
+        "symbol": "T",
+        "value": 52,
+        "unit": "weeks",
+        "description": "Time horizon over which the SIR equations are numerically integrated.",
+        "page": 1,
+        "quote": "We integrate these equations numerically over 52 weeks."
+      }
+    ]
+  },
+  "manifest": {
+    "chartTitle": "Campus Influenza SIR Epidemic Dynamics",
+    "xLabel": "Time",
+    "xUnit": "weeks",
+    "explanation": "This chart shows the simulated fractions of susceptible (S), infectious (I), and recovered (R) students in a closed university population of 100,000 over 52 weeks using the Kermack-McKendrick SIR equations. At the paper's default parameters (beta = 1.2, gamma = 0.5, R0 = 2.4), the infectious curve surges rapidly to a peak near 21.8% around week 14 before declining as susceptible depletion crosses the herd immunity threshold. Try lowering transmission rate beta or raising recovery rate gamma until R0 falls below 1.0 to watch the outbreak fizzle out immediately, or push beta above 2.0 to see how quickly the epidemic compresses into an earlier, sharper wave. You can also increase initial infections I0 to shift peak timing earlier without substantially altering the peak height or final attack rate.",
+    "controls": [
+      {
+        "id": "p_beta",
+        "label": "Transmission rate",
+        "symbol": "beta",
+        "unit": "per week",
+        "min": 0.1,
+        "max": 3,
+        "step": 0.05,
+        "defaultValue": 1.2,
+        "paperValue": 1.2,
+        "description": "Rate at which infection spreads from infectious to susceptible students."
+      },
+      {
+        "id": "p_gamma",
+        "label": "Recovery rate",
+        "symbol": "gamma",
+        "unit": "per week",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.5,
+        "paperValue": 0.5,
+        "description": "Rate at which infectious students recover (mean infectious period is 1/gamma weeks)."
+      },
+      {
+        "id": "p_I0",
+        "label": "Initially infectious students",
+        "symbol": "I0",
+        "unit": "students",
+        "min": 1,
+        "max": 1000,
+        "step": 1,
+        "defaultValue": 10,
+        "paperValue": 10,
+        "description": "Number of infectious students seeding the epidemic at t = 0."
+      },
+      {
+        "id": "p_N",
+        "label": "Total population",
+        "symbol": "N",
+        "unit": "students",
+        "min": 1000,
+        "max": 500000,
+        "step": 1000,
+        "defaultValue": 100000,
+        "paperValue": 100000,
+        "description": "Closed campus population divided into S, I, and R compartments."
+      },
+      {
+        "id": "p_T",
+        "label": "Simulation duration",
+        "symbol": "T",
+        "unit": "weeks",
+        "min": 10,
+        "max": 104,
+        "step": 1,
+        "defaultValue": 52,
+        "paperValue": 52,
+        "description": "Time horizon over which the SIR differential equations are integrated."
+      }
+    ],
+    "series": [
+      {
+        "id": "susceptible",
+        "label": "Susceptible (S/N)",
+        "unit": "%",
+        "color": "#38bdf8"
+      },
+      {
+        "id": "infectious",
+        "label": "Infectious (I/N)",
+        "unit": "%",
+        "color": "#f472b6"
+      },
+      {
+        "id": "recovered",
+        "label": "Recovered (R/N)",
+        "unit": "%",
+        "color": "#2dd4bf"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "r0",
+        "label": "Basic reproduction number (R0)",
+        "unit": "",
+        "description": "Average secondary infections per infectious student in a fully susceptible population (beta / gamma).",
+        "claimId": "c1"
+      },
+      {
+        "id": "herdImmunity",
+        "label": "Herd immunity threshold",
+        "unit": "%",
+        "description": "Percentage of the population that must be immune to prevent epidemic growth (1 - 1/R0).",
+        "claimId": "c2"
+      },
+      {
+        "id": "peakWeek",
+        "label": "Time of peak prevalence",
+        "unit": "weeks",
+        "description": "Week at which the infectious fraction I(t)/N reaches its maximum.",
+        "claimId": "c3"
+      },
+      {
+        "id": "peakPrevalence",
+        "label": "Peak infectious prevalence",
+        "unit": "%",
+        "description": "Maximum percentage of students simultaneously infectious during the outbreak.",
+        "claimId": "c4"
+      },
+      {
+        "id": "finalAttackRate",
+        "label": "Final attack rate",
+        "unit": "%",
+        "description": "Cumulative percentage of the population infected by the end of the simulation horizon.",
+        "claimId": "c5"
+      }
+    ]
+  },
+  "simulatorCode": "function simulate(params) { var N = Number(params.p_N); var beta = Number(params.p_beta); var gamma = Number(params.p_gamma); var I0 = Number(params.p_I0); var T = Number(params.p_T); if (!isFinite(N) || N < 1) { N = 100000; } if (!isFinite(beta) || beta < 0) { beta = 1.2; } if (!isFinite(gamma) || gamma <= 0) { gamma = 0.5; } if (!isFinite(I0) || I0 < 0) { I0 = 10; } if (I0 > N) { I0 = N; } if (!isFinite(T) || T <= 0) { T = 52; } var nIntervals = Math.min(1040, Math.max(200, Math.round(T * 10))); var dx = T / nIntervals; var subSteps = Math.max(1, Math.min(50, Math.ceil(dx / 0.01))); var dt = dx / subSteps; var S = N - I0; var I = I0; var R = 0; function dS(s, i) { return -beta * s * i / N; } function dI(s, i) { return beta * s * i / N - gamma * i; } function dR(i) { return gamma * i; } var x = [0]; var sArr = [(S / N) * 100]; var iArr = [(I / N) * 100]; var rArr = [(R / N) * 100]; var peakI = I; var peakT = 0; var t = 0; for (var k = 0; k < nIntervals; k++) { for (var j = 0; j < subSteps; j++) { var k1S = dS(S, I); var k1I = dI(S, I); var k1R = dR(I); var s2 = S + 0.5 * dt * k1S; var i2 = I + 0.5 * dt * k1I; var k2S = dS(s2, i2); var k2I = dI(s2, i2); var k2R = dR(i2); var s3 = S + 0.5 * dt * k2S; var i3 = I + 0.5 * dt * k2I; var k3S = dS(s3, i3); var k3I = dI(s3, i3); var k3R = dR(i3); var s4 = S + dt * k3S; var i4 = I + dt * k3I; var k4S = dS(s4, i4); var k4I = dI(s4, i4); var k4R = dR(i4); S = S + (dt / 6) * (k1S + 2 * k2S + 2 * k3S + k4S); I = I + (dt / 6) * (k1I + 2 * k2I + 2 * k3I + k4I); R = R + (dt / 6) * (k1R + 2 * k2R + 2 * k3R + k4R); if (S < 0) { S = 0; } if (I < 0) { I = 0; } if (R < 0) { R = 0; } var sum = S + I + R; if (sum > 0) { var sc = N / sum; S *= sc; I *= sc; R *= sc; } t = t + dt; if (I > peakI) { peakI = I; peakT = t; } } x.push(Math.round(((k + 1) * dx) * 10000) / 10000); sArr.push((S / N) * 100); iArr.push((I / N) * 100); rArr.push((R / N) * 100); } var r0 = beta / gamma; var herdImmunity = r0 > 1 ? (1 - 1 / r0) * 100 : 0; var peakPrevalence = (peakI / N) * 100; var finalAttackRate = ((N - S) / N) * 100; if (finalAttackRate < 0) { finalAttackRate = 0; } if (finalAttackRate > 100) { finalAttackRate = 100; } return { x: x, series: { susceptible: sArr, infectious: iArr, recovered: rArr }, metrics: { r0: r0, herdImmunity: herdImmunity, peakWeek: peakT, peakPrevalence: peakPrevalence, finalAttackRate: finalAttackRate } }; }",
+  "verification": {
+    "rows": [
+      {
+        "claimId": "c1",
+        "label": "Basic reproduction number (R0)",
+        "paperValue": 2.4,
+        "simValue": 2.4,
+        "unit": "",
+        "tolerancePct": 1,
+        "errorPct": 0,
+        "pass": true,
+        "page": 2,
+        "quote": "The basic reproduction number is R0 = beta / gamma = 2.4.",
+        "metricId": "r0"
+      },
+      {
+        "claimId": "c2",
+        "label": "Herd immunity threshold",
+        "paperValue": 58.3,
+        "simValue": 58.33333333333333,
+        "unit": "%",
+        "tolerancePct": 1,
+        "errorPct": 0.05717552887363884,
+        "pass": true,
+        "page": 2,
+        "quote": "The herd immunity threshold is 1 - 1/R0 = 58.3 percent",
+        "metricId": "herdImmunity"
+      },
+      {
+        "claimId": "c3",
+        "label": "Time of peak prevalence",
+        "paperValue": 14,
+        "simValue": 13.609999999999754,
+        "unit": "weeks",
+        "tolerancePct": 5,
+        "errorPct": 2.7857142857160406,
+        "pass": true,
+        "page": 2,
+        "quote": "prevalence I(t) peaks at week 14",
+        "metricId": "peakWeek"
+      },
+      {
+        "claimId": "c4",
+        "label": "Peak infectious prevalence",
+        "paperValue": 21.8,
+        "simValue": 21.85962414292829,
+        "unit": "%",
+        "tolerancePct": 2,
+        "errorPct": 0.273505242790317,
+        "pass": true,
+        "page": 2,
+        "quote": "about 21.8 percent of the population is simultaneously infectious.",
+        "metricId": "peakPrevalence"
+      },
+      {
+        "claimId": "c5",
+        "label": "Final attack rate at week 52",
+        "paperValue": 87.9,
+        "simValue": 87.86126746085563,
+        "unit": "%",
+        "tolerancePct": 2,
+        "errorPct": 0.04406432212102012,
+        "pass": true,
+        "page": 2,
+        "quote": "By week 52 approximately 87.9 percent of the population has been infected at some point (the final attack rate).",
+        "metricId": "finalAttackRate"
+      }
+    ],
+    "passedCount": 5,
+    "total": 5,
+    "attempts": 1,
+    "generatedAt": "2026-12-31T20:56:05.968Z"
+  },
+  "createdAt": "2026-12-31T20:56:05.968Z"
+}

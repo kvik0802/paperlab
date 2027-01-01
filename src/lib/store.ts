@@ -3,6 +3,28 @@ import path from "node:path";
 import type { LabBundle } from "./types";
 import { SEED_LABS } from "./seeds";
 import { verifyLab } from "./simulate-server";
+// Labs generated during development, bundled into the repo so every
+// deployment ships the same gallery instantly (zero API calls to
+// browse). Disk copies (regenerations) override these by id.
+import bundled0905 from "./bundled-labs/arxiv-0905-3728.json";
+import bundled1708 from "./bundled-labs/arxiv-1708-05296.json";
+import bundled2010 from "./bundled-labs/arxiv-2010-07000.json";
+import bundled2301 from "./bundled-labs/arxiv-2301-04355.json";
+import bundled0c3d from "./bundled-labs/upload-0c3d6909.json";
+import bundled4c4d from "./bundled-labs/upload-4c4d49be.json";
+import bundledA010 from "./bundled-labs/upload-a010e63a.json";
+import bundledCb2f from "./bundled-labs/upload-cb2f72bc.json";
+
+const BUNDLED_LABS = [
+  bundled0905,
+  bundled1708,
+  bundled2010,
+  bundled2301,
+  bundled0c3d,
+  bundled4c4d,
+  bundledA010,
+  bundledCb2f,
+] as unknown as LabBundle[];
 
 /**
  * Lab store — seeds (static) + generated labs persisted to disk.
@@ -88,12 +110,14 @@ export function getLab(id: string): LabBundle | null {
     memory.set(id, disk);
     return ensureVerified(disk);
   }
-  return null;
+  const bundled = BUNDLED_LABS.find((l) => l.id === id);
+  return bundled ? ensureVerified(bundled) : null;
 }
 
 export function listLabs(): LabBundle[] {
   const byId = new Map<string, LabBundle>();
   for (const seed of SEED_LABS) byId.set(seed.id, ensureVerified(seed));
+  for (const lab of BUNDLED_LABS) byId.set(lab.id, ensureVerified(lab));
   for (const lab of loadAllFromDisk()) byId.set(lab.id, ensureVerified(lab));
   for (const lab of memory.values()) byId.set(lab.id, ensureVerified(lab));
   return [...byId.values()].sort((a, b) =>

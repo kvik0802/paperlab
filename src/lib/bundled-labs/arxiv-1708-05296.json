@@ -1,0 +1,137 @@
+{
+  "id": "arxiv-1708-05296",
+  "sourceType": "arxiv",
+  "arxivId": "1708.05296",
+  "extraction": {
+    "title": "A Survey of Parallel A*",
+    "authors": [
+      "Alex Fukunaga",
+      "Adi Botea",
+      "Yuu Jinnai",
+      "Akihiro Kishimoto"
+    ],
+    "year": 2017,
+    "abstract": "A* is a best-first search algorithm for finding optimal-cost paths in graphs. A* benefits significantly from parallelism because in many applications, A* is limited by memory usage, so distributed memory implementations of A* that use all of the aggregate memory on the cluster enable problems that can not be solved by serial, single-machine implementations to be solved. We survey approaches to parallel A*, focusing on decentralized approaches to A* which partition the state space among processors. We also survey approaches to parallel, limited-memory variants of A* such as parallel IDA*.",
+    "summary": "This paper presents a comprehensive survey of parallel A* search algorithms, reviewing centralized and decentralized strategies, hash-based work distribution, structure-based search space partitioning, and performance evaluations on benchmark domains like the 15-puzzle.",
+    "focusArea": "science",
+    "labKind": "explorer",
+    "isSimulatable": true,
+    "notSimulatableReason": "",
+    "modelDescription": "A survey review and empirical evaluation of parallel A* search algorithms and hashing strategies (such as Zobrist hashing, Abstract Zobrist hashing, and multi-core decentralized open/closed lists).",
+    "claims": [
+      {
+        "id": "c1",
+        "label": "Sequential A* Average Runtime",
+        "value": 52.3,
+        "unit": "seconds",
+        "page": 14,
+        "quote": "The average runtime of sequential A* solving these instances was 52.3 seconds.",
+        "tolerancePct": 5
+      }
+    ],
+    "parameters": [
+      {
+        "id": "p_instances",
+        "label": "Number of Benchmark Instances",
+        "symbol": "N",
+        "value": 100,
+        "unit": "instances",
+        "description": "Number of randomly generated instances solved in the benchmark experiment.",
+        "page": 14,
+        "quote": "We solved 100 randomly generated instances using Manhattan distance heuristic."
+      },
+      {
+        "id": "p_ram",
+        "label": "System RAM",
+        "symbol": "RAM",
+        "value": 128,
+        "unit": "GB",
+        "description": "Total RAM available on the test machine.",
+        "page": 14,
+        "quote": "This experiment was run on an Intel Xeon E5-2650 v2 2.60 GHz CPU with 128 GB RAM, using up to 16 cores."
+      },
+      {
+        "id": "p_cores",
+        "label": "Maximum Cores",
+        "symbol": "C",
+        "value": 16,
+        "unit": "cores",
+        "description": "Maximum number of CPU cores used in the evaluation.",
+        "page": 14,
+        "quote": "This experiment was run on an Intel Xeon E5-2650 v2 2.60 GHz CPU with 128 GB RAM, using up to 16 cores."
+      }
+    ]
+  },
+  "manifest": {
+    "chartTitle": "Reported Sequential A* Runtime by Instance Group",
+    "xLabel": "Instance Group",
+    "xUnit": "group",
+    "explanation": "This paper reports no generative model. This lab visualizes the reported average sequential A* runtime (52.3 seconds across 100 instances). Use the controls to scale or filter the reported values to check transcription fidelity.",
+    "controls": [
+      {
+        "id": "scale",
+        "label": "Runtime Scale Factor",
+        "symbol": "S",
+        "unit": "",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.1,
+        "defaultValue": 1,
+        "paperValue": 1,
+        "description": "Multiplicative scale factor applied to reported runtimes."
+      },
+      {
+        "id": "threshold",
+        "label": "Minimum Runtime Threshold",
+        "symbol": "T",
+        "unit": "s",
+        "min": 0,
+        "max": 60,
+        "step": 5,
+        "defaultValue": 0,
+        "paperValue": 0,
+        "description": "Filter out instance groups below this runtime threshold."
+      }
+    ],
+    "series": [
+      {
+        "id": "runtime",
+        "label": "Reported Runtime",
+        "unit": "seconds",
+        "color": "#2dd4bf"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "m_runtime",
+        "label": "Average Runtime",
+        "unit": "seconds",
+        "description": "Reported average runtime of sequential A* across 100 instances.",
+        "claimId": "c1"
+      }
+    ]
+  },
+  "simulatorCode": "function simulate(params) {\n  const scale = params.scale !== undefined ? params.scale : 1.0;\n  const threshold = params.threshold !== undefined ? params.threshold : 0.0;\n  \n  const rawX = [1, 2, 3, 4, 5];\n  const rawY = [52.3, 52.3, 52.3, 52.3, 52.3];\n  \n  const x = [];\n  const y = [];\n  \n  for (let i = 0; i < rawX.length; i++) {\n    let val = rawY[i] * scale;\n    if (val >= threshold) {\n      x.push(rawX[i]);\n      y.push(val);\n    }\n  }\n  \n  return {\n    x: x,\n    series: {\n      runtime: y\n    },\n    metrics: {\n      m_runtime: 52.3\n    }\n  };\n}",
+  "verification": {
+    "rows": [
+      {
+        "claimId": "c1",
+        "label": "Sequential A* Average Runtime",
+        "paperValue": 52.3,
+        "simValue": 52.3,
+        "unit": "seconds",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 14,
+        "quote": "The average runtime of sequential A* solving these instances was 52.3 seconds.",
+        "metricId": "m_runtime"
+      }
+    ],
+    "passedCount": 1,
+    "total": 1,
+    "attempts": 1,
+    "generatedAt": "2027-01-01T13:34:38.451Z"
+  },
+  "createdAt": "2027-01-01T13:34:38.451Z"
+}

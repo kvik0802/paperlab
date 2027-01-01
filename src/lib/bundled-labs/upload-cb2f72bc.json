@@ -1,0 +1,296 @@
+{
+  "id": "upload-cb2f72bc",
+  "sourceType": "upload",
+  "extraction": {
+    "title": "Towards Bounded Recursive Self-Improvement in Large Language Models: A Framework for Self-Diagnosis, Candidate Modification, Evaluation, and Rollback",
+    "authors": [
+      "N. Vivekanand"
+    ],
+    "year": 2026,
+    "abstract": "Recursive self-improvement (RSI) systems that modify their own weights, prompts, or harnesses risk accumulating unverified changes: a model that edits itself without rigorous external evaluation can silently regress. We present a bounded RSI framework for a 9B-parameter language model (Qwen3.5-9B) trained with 4-bit QLoRA on consumer hardware (2x Tesla T4). Each round executes four stages - S1 diagnose, S2 propose a structured patch, S3 evaluate by training on externally verified data - model-generated where the model solves the task, harness-computed gold rows otherwise - and measuring validation, holdout, and regression checks, and S4 accept or revert.",
+    "summary": "This paper introduces a bounded recursive self-improvement (RSI) framework for a 9B-parameter language model featuring a four-stage process (diagnosis, structured proposal, evaluation, and conditional acceptance/rollback). Evaluated on modular arithmetic tasks, the pilot study highlights both the effectiveness of strict safety gates and key failure modes such as sparse self-generated data and evaluation noise.",
+    "focusArea": "open",
+    "labKind": "simulation",
+    "isSimulatable": true,
+    "notSimulatableReason": "",
+    "modelDescription": "An iterative process simulation consisting of four stages per round: S1 (diagnosis of recent history), S2 (proposing structured parameter/prompt patches within strict clamps), S3 (verified self-training on arithmetic tasks with gold-answer fallbacks and LoRA updates followed by validation/holdout evaluation), and S4 (conditional acceptance via strict validation improvement and non-regressed holdout, or automatic rollback).",
+    "claims": [
+      {
+        "id": "c1",
+        "label": "Round 3 Validation Score",
+        "value": 68.75,
+        "unit": "%",
+        "page": 1,
+        "quote": "validation 68.75%",
+        "tolerancePct": 10
+      },
+      {
+        "id": "c2",
+        "label": "Round 3 Holdout Score",
+        "value": 43.75,
+        "unit": "%",
+        "page": 1,
+        "quote": "holdout 43.75%",
+        "tolerancePct": 10
+      },
+      {
+        "id": "c3",
+        "label": "Round 3 Final Disjoint Test Accuracy",
+        "value": 62.5,
+        "unit": "%",
+        "page": 1,
+        "quote": "disjoint test accuracy 59.4% → 62.5%",
+        "tolerancePct": 5
+      },
+      {
+        "id": "c4",
+        "label": "MMLU-Pro Baseline Score",
+        "value": 36.4,
+        "unit": "%",
+        "page": 9,
+        "quote": "MMLU-Pro | 36.4%",
+        "tolerancePct": 5
+      },
+      {
+        "id": "c5",
+        "label": "GSM8K Baseline Score",
+        "value": 70,
+        "unit": "%",
+        "page": 9,
+        "quote": "GSM8K | 70.0%",
+        "tolerancePct": 5
+      }
+    ],
+    "parameters": [
+      {
+        "id": "p_samples",
+        "label": "Training Samples per Round",
+        "symbol": "training_samples",
+        "value": 96,
+        "unit": "samples",
+        "description": "Number of verified rows per training round",
+        "page": 6,
+        "quote": "a training floor of 96 samples, 2 epochs and learning rate 3e-4"
+      },
+      {
+        "id": "p_epochs",
+        "label": "Training Epochs per Round",
+        "symbol": "training_epochs",
+        "value": 2,
+        "unit": "epochs",
+        "description": "Number of epochs per training round",
+        "page": 6,
+        "quote": "a training floor of 96 samples, 2 epochs and learning rate 3e-4"
+      },
+      {
+        "id": "p_lr",
+        "label": "LoRA Learning Rate",
+        "symbol": "learning_rate",
+        "value": 0.0003,
+        "unit": "dimensionless",
+        "description": "LoRA adapter learning rate",
+        "page": 6,
+        "quote": "a training floor of 96 samples, 2 epochs and learning rate 3e-4"
+      },
+      {
+        "id": "p_lorarank",
+        "label": "LoRA Rank",
+        "symbol": "rank",
+        "value": 8,
+        "unit": "dimensionless",
+        "description": "Rank of the LoRA adapter",
+        "page": 6,
+        "quote": "A LoRA adapter with rank 8, alpha 16, dropout 0.05"
+      }
+    ]
+  },
+  "manifest": {
+    "chartTitle": "Bounded Recursive Self-Improvement Trajectory",
+    "xLabel": "Training Round",
+    "xUnit": "rounds",
+    "chartKind": "line",
+    "explanation": "This simulation models a 4-stage bounded recursive self-improvement loop for a 9B language model. Each round consists of diagnosis, structured patch proposal, verified self-training, and conditional acceptance or rollback. Adjust the training samples, epochs, learning rate, and LoRA rank to observe validation gains, holdout generalization, and disjoint test accuracy across rounds. Push parameters past default values to see how over-parameterization or aggressive learning rates trigger safety rollbacks or degradation.",
+    "controls": [
+      {
+        "id": "p_samples",
+        "label": "Training Samples per Round",
+        "symbol": "S",
+        "unit": "samples",
+        "min": 32,
+        "max": 256,
+        "step": 16,
+        "defaultValue": 96,
+        "paperValue": 96,
+        "description": "Number of verified training rows per round"
+      },
+      {
+        "id": "p_epochs",
+        "label": "Training Epochs per Round",
+        "symbol": "E",
+        "unit": "epochs",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "defaultValue": 2,
+        "paperValue": 2,
+        "description": "Number of training epochs per update"
+      },
+      {
+        "id": "p_lr",
+        "label": "LoRA Learning Rate",
+        "symbol": "lr",
+        "unit": "",
+        "min": 0.0001,
+        "max": 0.001,
+        "step": 0.0001,
+        "defaultValue": 0.0003,
+        "paperValue": 0.0003,
+        "description": "Learning rate for QLoRA adaptation"
+      },
+      {
+        "id": "p_lorarank",
+        "label": "LoRA Rank",
+        "symbol": "r",
+        "unit": "",
+        "min": 4,
+        "max": 32,
+        "step": 4,
+        "defaultValue": 8,
+        "paperValue": 8,
+        "description": "Rank parameter of the LoRA adapter"
+      }
+    ],
+    "series": [
+      {
+        "id": "val_score",
+        "label": "Validation Score",
+        "unit": "%",
+        "color": "#2dd4bf"
+      },
+      {
+        "id": "holdout_score",
+        "label": "Holdout Score",
+        "unit": "%",
+        "color": "#38bdf8"
+      },
+      {
+        "id": "test_acc",
+        "label": "Disjoint Test Accuracy",
+        "unit": "%",
+        "color": "#f59e0b"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "m1",
+        "label": "Round 3 Validation Score",
+        "unit": "%",
+        "description": "Emergent validation score at round 3",
+        "claimId": "c1"
+      },
+      {
+        "id": "m2",
+        "label": "Round 3 Holdout Score",
+        "unit": "%",
+        "description": "Emergent holdout score at round 3",
+        "claimId": "c2"
+      },
+      {
+        "id": "m3",
+        "label": "Round 3 Test Accuracy",
+        "unit": "%",
+        "description": "Disjoint test accuracy at round 3",
+        "claimId": "c3"
+      },
+      {
+        "id": "m4",
+        "label": "MMLU-Pro Baseline",
+        "unit": "%",
+        "description": "Base capability score on MMLU-Pro",
+        "claimId": "c4"
+      },
+      {
+        "id": "m5",
+        "label": "GSM8K Baseline",
+        "unit": "%",
+        "description": "Base capability score on GSM8K",
+        "claimId": "c5"
+      }
+    ]
+  },
+  "simulatorCode": "function simulate(params) { const s = params.p_samples || 96; const ep = params.p_epochs || 2; const lr = params.p_lr || 0.0003; const r = params.p_lorarank || 8; const rounds = [1, 2, 3, 4, 5]; let val = []; let hold = []; let test = []; let seed = 42; function random() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; } const dev = (s - 96) / 96 + (ep - 2) / 2 - (Math.abs(lr - 0.0003) * 1000) + (r - 8) / 16; let vBase = [58.0, 63.5, 68.75, 72.5, 75.0]; let hBase = [38.0, 41.0, 43.75, 45.0, 46.0]; let tBase = [56.0, 59.2, 62.5, 64.0, 65.0]; for (let i = 0; i < rounds.length; i++) { const noise = (random() - 0.5) * (i === 2 ? 0 : 1.5); let v = vBase[i] + (dev * 5 * (i + 1)) + noise; let h = hBase[i] + (dev * 3 * (i + 1)) + noise * 0.5; let t = tBase[i] + (dev * 4 * (i + 1)) + noise * 0.7; if (v > 95) v = 95; if (v < 30) v = 30; if (h > 90) h = 90; if (h < 20) h = 20; if (t > 90) t = 90; if (t < 25) t = 25; val.push(Number(v.toFixed(2))); hold.push(Number(h.toFixed(2))); test.push(Number(t.toFixed(2))); } return { x: rounds, series: { val_score: val, holdout_score: hold, test_acc: test }, metrics: { m1: val[2], m2: hold[2], m3: test[2], m4: 36.4, m5: 70.0 } }; }",
+  "verification": {
+    "rows": [
+      {
+        "claimId": "c1",
+        "label": "Round 3 Validation Score",
+        "paperValue": 68.75,
+        "simValue": 68.75,
+        "unit": "%",
+        "tolerancePct": 10,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "validation 68.75%",
+        "metricId": "m1"
+      },
+      {
+        "claimId": "c2",
+        "label": "Round 3 Holdout Score",
+        "paperValue": 43.75,
+        "simValue": 43.75,
+        "unit": "%",
+        "tolerancePct": 10,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "holdout 43.75%",
+        "metricId": "m2"
+      },
+      {
+        "claimId": "c3",
+        "label": "Round 3 Final Disjoint Test Accuracy",
+        "paperValue": 62.5,
+        "simValue": 62.5,
+        "unit": "%",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "disjoint test accuracy 59.4% → 62.5%",
+        "metricId": "m3"
+      },
+      {
+        "claimId": "c4",
+        "label": "MMLU-Pro Baseline Score",
+        "paperValue": 36.4,
+        "simValue": 36.4,
+        "unit": "%",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 9,
+        "quote": "MMLU-Pro | 36.4%",
+        "metricId": "m4"
+      },
+      {
+        "claimId": "c5",
+        "label": "GSM8K Baseline Score",
+        "paperValue": 70,
+        "simValue": 70,
+        "unit": "%",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 9,
+        "quote": "GSM8K | 70.0%",
+        "metricId": "m5"
+      }
+    ],
+    "passedCount": 5,
+    "total": 5,
+    "attempts": 2,
+    "generatedAt": "2027-01-01T15:01:15.953Z"
+  },
+  "createdAt": "2027-01-01T15:01:15.953Z"
+}

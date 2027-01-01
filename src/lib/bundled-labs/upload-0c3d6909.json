@@ -1,0 +1,250 @@
+{
+  "id": "upload-0c3d6909",
+  "sourceType": "upload",
+  "extraction": {
+    "title": "AIRA — Supplementary Material: Index and File Map",
+    "authors": [
+      "Naini Vivekanand"
+    ],
+    "year": 2026,
+    "abstract": "This pack collects the preliminary evidence and code cited in §8 of the proposal, featuring pilot studies and code harnesses for bounded recursive self-improvement frameworks.",
+    "summary": "This supplementary document provides an index and file map of preliminary evidence, pilot studies, and code repositories for a research fellowship proposal on bounded self-improvement in AI models.",
+    "focusArea": "open",
+    "labKind": "explorer",
+    "isSimulatable": true,
+    "notSimulatableReason": "",
+    "modelDescription": "An empirical index and overview of pilot studies measuring model performance (validation, holdout, and test accuracies, and task rewards) across iterative prompt and memory updates.",
+    "claims": [
+      {
+        "id": "c1",
+        "label": "Validation Accuracy",
+        "value": 68.75,
+        "unit": "%",
+        "page": 1,
+        "quote": "validation 68.75%",
+        "tolerancePct": 5
+      },
+      {
+        "id": "c2",
+        "label": "Holdout Accuracy",
+        "value": 43.75,
+        "unit": "%",
+        "page": 1,
+        "quote": "holdout 43.75% on 16-example sets",
+        "tolerancePct": 5
+      },
+      {
+        "id": "c3",
+        "label": "Disjoint Test Accuracy (Final)",
+        "value": 62.5,
+        "unit": "%",
+        "page": 1,
+        "quote": "disjoint test accuracy 59.4% → 62.5% on 32 examples",
+        "tolerancePct": 5
+      },
+      {
+        "id": "c4",
+        "label": "Positive Control Mean Reward (Before)",
+        "value": 1.09,
+        "unit": "",
+        "page": 1,
+        "quote": "mean reward from 1.09 to 1.36 on 11 tasks",
+        "tolerancePct": 5
+      },
+      {
+        "id": "c5",
+        "label": "Positive Control Mean Reward (After)",
+        "value": 1.36,
+        "unit": "",
+        "page": 1,
+        "quote": "mean reward from 1.09 to 1.36 on 11 tasks",
+        "tolerancePct": 5
+      }
+    ],
+    "parameters": [
+      {
+        "id": "p1",
+        "label": "Example Set Size",
+        "symbol": "N_ex",
+        "value": 16,
+        "unit": "examples",
+        "description": "Size of the validation and holdout example sets",
+        "page": 1,
+        "quote": "on 16-example sets"
+      },
+      {
+        "id": "p2",
+        "label": "Test Set Size",
+        "symbol": "N_test",
+        "value": 32,
+        "unit": "examples",
+        "description": "Size of the disjoint test set",
+        "page": 1,
+        "quote": "on 32 examples"
+      },
+      {
+        "id": "p3",
+        "label": "Task Count",
+        "symbol": "N_tasks",
+        "value": 11,
+        "unit": "tasks",
+        "description": "Number of tasks evaluated in the positive control",
+        "page": 1,
+        "quote": "on 11 tasks"
+      }
+    ]
+  },
+  "manifest": {
+    "chartTitle": "Reported Accuracy Across Evaluation Splits",
+    "xLabel": "Evaluation Split Index",
+    "xUnit": "",
+    "chartKind": "points",
+    "explanation": "This lab visualizes the reported empirical results from the AIRA supplementary material. This paper reports no generative model; the lab displays pilot accuracy metrics across validation, holdout, and disjoint test sets. Controls allow scaling and thresholding the reported values to check transcription fidelity against the extracted paper claims.",
+    "controls": [
+      {
+        "id": "scale",
+        "label": "Scale Factor",
+        "symbol": "s",
+        "unit": "",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 1,
+        "paperValue": 1,
+        "description": "Uniform scale factor applied to all reported metrics and accuracies."
+      },
+      {
+        "id": "minThresh",
+        "label": "Accuracy Threshold",
+        "symbol": "T",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 0,
+        "paperValue": 0,
+        "description": "Minimum accuracy threshold; values below this are set to zero."
+      }
+    ],
+    "series": [
+      {
+        "id": "accuracy",
+        "label": "Accuracy",
+        "unit": "%",
+        "color": "#2dd4bf"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "c1",
+        "label": "Validation Accuracy",
+        "unit": "%",
+        "description": "Reported validation set accuracy",
+        "claimId": "c1"
+      },
+      {
+        "id": "c2",
+        "label": "Holdout Accuracy",
+        "unit": "%",
+        "description": "Reported holdout set accuracy on 16-example sets",
+        "claimId": "c2"
+      },
+      {
+        "id": "c3",
+        "label": "Disjoint Test Accuracy (Final)",
+        "unit": "%",
+        "description": "Reported final disjoint test accuracy on 32 examples",
+        "claimId": "c3"
+      },
+      {
+        "id": "c4",
+        "label": "Positive Control Mean Reward (Before)",
+        "unit": "",
+        "description": "Reported mean reward before optimization",
+        "claimId": "c4"
+      },
+      {
+        "id": "c5",
+        "label": "Positive Control Mean Reward (After)",
+        "unit": "",
+        "description": "Reported mean reward after optimization",
+        "claimId": "c5"
+      }
+    ]
+  },
+  "simulatorCode": "function simulate(params) { var scale = params.scale !== undefined ? params.scale : 1.0; var minThresh = params.minThresh !== undefined ? params.minThresh : 0; var rawAcc = [68.75, 43.75, 62.5]; var accSeries = rawAcc.map(function(v) { var s = v * scale; return s < minThresh ? 0 : s; }); var rawRewBefore = 1.09; var rawRewAfter = 1.36; return { x: [0, 1, 2], series: { accuracy: accSeries }, metrics: { c1: accSeries[0], c2: accSeries[1], c3: accSeries[2], c4: rawRewBefore * scale, c5: rawRewAfter * scale } }; }",
+  "verification": {
+    "rows": [
+      {
+        "claimId": "c1",
+        "label": "Validation Accuracy",
+        "paperValue": 68.75,
+        "simValue": 68.75,
+        "unit": "%",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "validation 68.75%",
+        "metricId": "c1"
+      },
+      {
+        "claimId": "c2",
+        "label": "Holdout Accuracy",
+        "paperValue": 43.75,
+        "simValue": 43.75,
+        "unit": "%",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "holdout 43.75% on 16-example sets",
+        "metricId": "c2"
+      },
+      {
+        "claimId": "c3",
+        "label": "Disjoint Test Accuracy (Final)",
+        "paperValue": 62.5,
+        "simValue": 62.5,
+        "unit": "%",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "disjoint test accuracy 59.4% → 62.5% on 32 examples",
+        "metricId": "c3"
+      },
+      {
+        "claimId": "c4",
+        "label": "Positive Control Mean Reward (Before)",
+        "paperValue": 1.09,
+        "simValue": 1.09,
+        "unit": "",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "mean reward from 1.09 to 1.36 on 11 tasks",
+        "metricId": "c4"
+      },
+      {
+        "claimId": "c5",
+        "label": "Positive Control Mean Reward (After)",
+        "paperValue": 1.36,
+        "simValue": 1.36,
+        "unit": "",
+        "tolerancePct": 5,
+        "errorPct": 0,
+        "pass": true,
+        "page": 1,
+        "quote": "mean reward from 1.09 to 1.36 on 11 tasks",
+        "metricId": "c5"
+      }
+    ],
+    "passedCount": 5,
+    "total": 5,
+    "attempts": 1,
+    "generatedAt": "2027-01-01T14:33:54.041Z"
+  },
+  "createdAt": "2027-01-01T14:33:54.041Z"
+}

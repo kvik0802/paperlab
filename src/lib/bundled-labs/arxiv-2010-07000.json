@@ -1,0 +1,542 @@
+{
+  "id": "arxiv-2010-07000",
+  "sourceType": "arxiv",
+  "arxivId": "2010.07000",
+  "extraction": {
+    "title": "Analytical Parameter Estimation of the SIR Epidemic Model. Applications to the COVID-19 Pandemic.",
+    "authors": [
+      "Dimiter Prodanov"
+    ],
+    "year": 2020,
+    "abstract": "The dramatic outbreak of the coronavirus disease 2019 (COVID-19) pandemics and its ongoing progression boosted the scientific community's interest in epidemic modeling and forecasting. The SIR (Susceptible-Infected-Removed) model is a simple mathematical model of epidemic outbreaks, yet for decades it evaded the efforts of the community to derive an explicit solution. The present work demonstrates that this is a non-trivial task. Notably, it is proven that the explicit solution of the model requires the introduction of a new transcendental special function, related to the Wright's Omega function. The present manuscript reports new analytical results and numerical routines suitable for parametric estimation of the SIR model. The manuscript introduces iterative algorithms approximating the incidence variable, which allows for estimation of the model parameters from the numbers of observed cases. The numerical approach is exemplified with data from the European Centre for Disease Prevention and Control (ECDC) for several European countries in the period Jan 2020 - Jun 2020.",
+    "summary": "This paper analyzes the classic SIR (Susceptible-Infected-Removed) epidemic model and proves that its incidence function is non-Liouvillian, meaning it cannot be written in terms of elementary functions. To enable curve fitting to noisy real-world data, the author re-parametrizes the model around the infection peak using the Lambert W function and applies Newton's method for numerical approximation. The approach is demonstrated by estimating R0, peak values, and peak timings for COVID-19 case fatality and incidence data from Belgium, the Netherlands, Germany, and Italy between January and June 2020.",
+    "focusArea": "science",
+    "isSimulatable": true,
+    "notSimulatableReason": "",
+    "modelDescription": "Standard SIR ODEs with constant population N = S + I + R: dS/dt = -(beta/N)*S*I, dI/dt = (beta/N)*S*I - gamma*I, dR/dt = gamma*I, where R0 = beta/gamma. In normalized variables s + i + r = 1 and rescaled time tau = beta*t: ds/dtau = -s*i, di/dtau = s*i - g*i, dr/dtau = g*i, with g = gamma/beta = 1/R0. Under peak-value parametrization with global maximum i_m at tau = 0, the autonomous ODE is di/dtau = -g*i*(W_pm(-exp((i - i_m)/g - 1)) + 1), using the W_- branch for tau <= 0 and the W_+ branch for tau > 0. The recovered fraction is r = g*W_pm(-exp((i - i_m)/g - 1)) - g*W_-(-exp(-i_m/g - 1)) - i. For empirical fitting, observed counts are modeled as I_t ~ N * I(t/10.0 - T | g, i_m).",
+    "claims": [
+      {
+        "id": "c1",
+        "label": "Belgium case fatality basic reproduction number (R0)",
+        "value": 1.3549,
+        "unit": "dimensionless",
+        "page": 11,
+        "quote": "Belgium 0.7380 1.3549 14.8 313.97",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c2",
+        "label": "Netherlands case fatality basic reproduction number (R0)",
+        "value": 1.9962,
+        "unit": "dimensionless",
+        "page": 11,
+        "quote": "Netherlands 0.5009 1.9962 14.1 156.72",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c3",
+        "label": "Germany case fatality basic reproduction number (R0)",
+        "value": 1.637,
+        "unit": "dimensionless",
+        "page": 11,
+        "quote": "Germany 0.6109 1.6370 15.1 226.51",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c4",
+        "label": "Italy case fatality basic reproduction number (R0)",
+        "value": 2.676,
+        "unit": "dimensionless",
+        "page": 11,
+        "quote": "Italy 0.3734 2.6760 12.8 785.39",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c5",
+        "label": "Belgium case fatality peak value (i_m)",
+        "value": 313.97,
+        "unit": "deaths/day",
+        "page": 11,
+        "quote": "Belgium 0.7380 1.3549 14.8 313.97",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c6",
+        "label": "Belgium incidence basic reproduction number (R0)",
+        "value": 1.8183,
+        "unit": "dimensionless",
+        "page": 12,
+        "quote": "Belgium 0.5500 1.8183 14.0 1499.59",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c7",
+        "label": "Netherlands incidence basic reproduction number (R0)",
+        "value": 1.942,
+        "unit": "dimensionless",
+        "page": 12,
+        "quote": "Netherlands 0.5149 1.9420 13.8 1143.25",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c8",
+        "label": "Germany incidence basic reproduction number (R0)",
+        "value": 1.8237,
+        "unit": "dimensionless",
+        "page": 12,
+        "quote": "Germany 0.5483 1.8237 12.9 5383.26",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c9",
+        "label": "Italy incidence basic reproduction number (R0)",
+        "value": 2.4961,
+        "unit": "dimensionless",
+        "page": 12,
+        "quote": "Italy 0.4006 2.4961 12.3 5560.30",
+        "tolerancePct": 1
+      },
+      {
+        "id": "c10",
+        "label": "Belgium incidence peak value (i_m)",
+        "value": 1499.59,
+        "unit": "cases/day",
+        "page": 12,
+        "quote": "Belgium 0.5500 1.8183 14.0 1499.59",
+        "tolerancePct": 1
+      }
+    ],
+    "parameters": [
+      {
+        "id": "p_g_init",
+        "label": "Initial estimate of g (1/R0)",
+        "symbol": "g_0",
+        "value": 0.75,
+        "unit": "dimensionless",
+        "description": "Initial estimate of g = gamma/beta = 1/R0 used in the parametric fitting procedure (corresponding to R0 = 1.33).",
+        "page": 11,
+        "quote": "For the g parameter an initial estimate of 0.75 is used (i.e. R0 = 1.33)."
+      },
+      {
+        "id": "p_g_be_fatal",
+        "label": "Belgium case fatality ratio g",
+        "symbol": "g",
+        "value": 0.738,
+        "unit": "dimensionless",
+        "description": "Fitted parameter g = gamma/beta = 1/R0 for Belgium case fatality data.",
+        "page": 11,
+        "quote": "Belgium 0.7380 1.3549 14.8 313.97"
+      },
+      {
+        "id": "p_T_be_fatal",
+        "label": "Belgium case fatality peak time T",
+        "symbol": "T",
+        "value": 14.8,
+        "unit": "weeks",
+        "description": "Time of peak case fatality in Belgium measured in weeks since 1st Jan 2020.",
+        "page": 11,
+        "quote": "Belgium 0.7380 1.3549 14.8 313.97"
+      },
+      {
+        "id": "p_im_be_fatal",
+        "label": "Belgium case fatality peak i_m",
+        "symbol": "i_m",
+        "value": 313.97,
+        "unit": "deaths/day",
+        "description": "Fitted peak daily case fatality value for Belgium.",
+        "page": 11,
+        "quote": "Belgium 0.7380 1.3549 14.8 313.97"
+      },
+      {
+        "id": "p_g_be_inc",
+        "label": "Belgium incidence ratio g",
+        "symbol": "g",
+        "value": 0.55,
+        "unit": "dimensionless",
+        "description": "Fitted parameter g = gamma/beta = 1/R0 for Belgium incidence data.",
+        "page": 12,
+        "quote": "Belgium 0.5500 1.8183 14.0 1499.59"
+      },
+      {
+        "id": "p_T_be_inc",
+        "label": "Belgium incidence peak time T",
+        "symbol": "T",
+        "value": 14,
+        "unit": "weeks",
+        "description": "Time of peak incidence in Belgium measured in weeks since 1st Jan 2020.",
+        "page": 12,
+        "quote": "Belgium 0.5500 1.8183 14.0 1499.59"
+      },
+      {
+        "id": "p_im_be_inc",
+        "label": "Belgium incidence peak i_m",
+        "symbol": "i_m",
+        "value": 1499.59,
+        "unit": "cases/day",
+        "description": "Fitted peak daily incidence value for Belgium.",
+        "page": 12,
+        "quote": "Belgium 0.5500 1.8183 14.0 1499.59"
+      },
+      {
+        "id": "p_im_fig2",
+        "label": "Illustrative SIR peak value (Figure 2)",
+        "symbol": "i_m",
+        "value": 6.5,
+        "unit": "dimensionless",
+        "description": "Peak infection parameter used to plot the illustrative SIR curves in Figure 2.",
+        "page": 10,
+        "quote": "The instance is parametrized by i_m = 6.5, g = 2.0."
+      },
+      {
+        "id": "p_g_fig2",
+        "label": "Illustrative SIR ratio g (Figure 2)",
+        "symbol": "g",
+        "value": 2,
+        "unit": "dimensionless",
+        "description": "Ratio parameter g = gamma/beta used to plot the illustrative SIR curves in Figure 2.",
+        "page": 10,
+        "quote": "The instance is parametrized by i_m = 6.5, g = 2.0."
+      },
+      {
+        "id": "p_time_scale",
+        "label": "Time rescaling factor for fitting",
+        "symbol": "s_t",
+        "value": 10,
+        "unit": "dimensionless",
+        "description": "Factor by which time is rescaled during the numerical fitting procedure for stability.",
+        "page": 11,
+        "quote": "For numerical stability reasons the time during the fitting procedure is rescaled by a factor of 10."
+      }
+    ]
+  },
+  "manifest": {
+    "chartTitle": "Peak-Parametrized SIR Epidemic Curves (Prodanov 2020 COVID-19 Fits & Fluxes)",
+    "xLabel": "Time since Jan 1, 2020",
+    "xUnit": "weeks",
+    "explanation": "This simulation implements Prodanov's (2020) peak-parametrized SIR epidemic model (equivalent to the Lambert W formulation around the global peak at t = T) integrated forward and backward from the peak using RK4. The pink curve shows Belgium daily case fatality I(t), the amber and teal curves show the scaled transmission flux s(t)*i(t) and removal flux g*i(t), and the sky-blue curve shows Belgium daily case incidence I(t). Notice how each epidemic wave grows while transmission exceeds removal, peaks exactly where s = g (giving R0 = 1/s_peak), and declines afterward. Try adjusting g and g_inc toward the paper's lower fitted values for Italy (0.3734 fatality, 0.4006 incidence) to see R0 rise and the wave sharpen dramatically, or push g close to 1 to watch the outbreak flatten toward threshold.",
+    "controls": [
+      {
+        "id": "g",
+        "label": "Belgium fatality ratio g",
+        "symbol": "g",
+        "unit": "dimensionless",
+        "min": 0.25,
+        "max": 0.95,
+        "step": 0.001,
+        "defaultValue": 0.738,
+        "paperValue": 0.738,
+        "description": "Dimensionless ratio g = gamma/beta = 1/R0 for Belgium case fatality data (paper value 0.7380)."
+      },
+      {
+        "id": "i_m",
+        "label": "Belgium fatality peak",
+        "symbol": "i_m",
+        "unit": "deaths/day",
+        "min": 50,
+        "max": 2000,
+        "step": 1,
+        "defaultValue": 313.97,
+        "paperValue": 313.97,
+        "description": "Global maximum daily case fatality amplitude for Belgium used to scale the peak-parametrized SIR curve."
+      },
+      {
+        "id": "T",
+        "label": "Belgium fatality peak time",
+        "symbol": "T",
+        "unit": "weeks",
+        "min": 5,
+        "max": 25,
+        "step": 0.1,
+        "defaultValue": 14.8,
+        "paperValue": 14.8,
+        "description": "Time of the Belgium case fatality peak measured in weeks since January 1, 2020."
+      },
+      {
+        "id": "s_t",
+        "label": "Time rescaling factor",
+        "symbol": "s_t",
+        "unit": "dimensionless",
+        "min": 4,
+        "max": 25,
+        "step": 0.5,
+        "defaultValue": 10,
+        "paperValue": 10,
+        "description": "Factor controlling the rescaled epidemic time tau = (t - T) * (s_t / 10) for numerical stability."
+      },
+      {
+        "id": "g_be_inc",
+        "label": "Belgium incidence ratio g",
+        "symbol": "g_inc",
+        "unit": "dimensionless",
+        "min": 0.25,
+        "max": 0.95,
+        "step": 0.001,
+        "defaultValue": 0.55,
+        "paperValue": 0.55,
+        "description": "Dimensionless ratio g = gamma/beta = 1/R0 for Belgium daily case incidence data (paper value 0.5500)."
+      },
+      {
+        "id": "im_be_inc",
+        "label": "Belgium incidence peak",
+        "symbol": "i_m,inc",
+        "unit": "cases/day",
+        "min": 100,
+        "max": 6000,
+        "step": 1,
+        "defaultValue": 1499.59,
+        "paperValue": 1499.59,
+        "description": "Global maximum daily case incidence amplitude for Belgium used to scale the incidence SIR curve."
+      }
+    ],
+    "series": [
+      {
+        "id": "incidence",
+        "label": "Belgium case fatality I(t)",
+        "unit": "deaths/day",
+        "color": ""
+      },
+      {
+        "id": "newInfections",
+        "label": "Transmission flux s(t)*i(t)",
+        "unit": "deaths/day",
+        "color": ""
+      },
+      {
+        "id": "removals",
+        "label": "Removal flux g*i(t)",
+        "unit": "deaths/day",
+        "color": ""
+      },
+      {
+        "id": "belgiumIncidence",
+        "label": "Belgium case incidence I(t)",
+        "unit": "cases/day",
+        "color": ""
+      }
+    ],
+    "metrics": [
+      {
+        "id": "r0",
+        "label": "Belgium case fatality R0",
+        "unit": "dimensionless",
+        "description": "Computed from the simulated susceptible fraction at the epidemic peak as 1 / s(t_peak) for Belgium fatality.",
+        "claimId": "c1"
+      },
+      {
+        "id": "r0NlFatal",
+        "label": "Netherlands case fatality R0",
+        "unit": "dimensionless",
+        "description": "Computed via RK4 SIR integration using the paper's Netherlands fatality parameter g = 0.5009.",
+        "claimId": "c2"
+      },
+      {
+        "id": "r0DeFatal",
+        "label": "Germany case fatality R0",
+        "unit": "dimensionless",
+        "description": "Computed via RK4 SIR integration using the paper's Germany fatality parameter g = 0.6109.",
+        "claimId": "c3"
+      },
+      {
+        "id": "r0ItFatal",
+        "label": "Italy case fatality R0",
+        "unit": "dimensionless",
+        "description": "Computed via RK4 SIR integration using the paper's Italy fatality parameter g = 0.3734.",
+        "claimId": "c4"
+      },
+      {
+        "id": "peakValue",
+        "label": "Belgium case fatality peak (i_m)",
+        "unit": "deaths/day",
+        "description": "Maximum value of the simulated Belgium daily case fatality curve.",
+        "claimId": "c5"
+      },
+      {
+        "id": "r0BeInc",
+        "label": "Belgium incidence R0",
+        "unit": "dimensionless",
+        "description": "Computed from the simulated susceptible fraction at peak as 1 / s(t_peak) for Belgium incidence.",
+        "claimId": "c6"
+      },
+      {
+        "id": "r0NlInc",
+        "label": "Netherlands incidence R0",
+        "unit": "dimensionless",
+        "description": "Computed via RK4 SIR integration using the paper's Netherlands incidence parameter g = 0.5149.",
+        "claimId": "c7"
+      },
+      {
+        "id": "r0DeInc",
+        "label": "Germany incidence R0",
+        "unit": "dimensionless",
+        "description": "Computed via RK4 SIR integration using the paper's Germany incidence parameter g = 0.5483.",
+        "claimId": "c8"
+      },
+      {
+        "id": "r0ItInc",
+        "label": "Italy incidence R0",
+        "unit": "dimensionless",
+        "description": "Computed via RK4 SIR integration using the paper's Italy incidence parameter g = 0.4006.",
+        "claimId": "c9"
+      },
+      {
+        "id": "peakValueBeInc",
+        "label": "Belgium incidence peak (i_m)",
+        "unit": "cases/day",
+        "description": "Maximum value of the simulated Belgium daily case incidence curve.",
+        "claimId": "c10"
+      },
+      {
+        "id": "peakTime",
+        "label": "Simulated fatality peak time (T)",
+        "unit": "weeks",
+        "description": "Time coordinate at which the simulated Belgium case fatality curve reaches its maximum."
+      },
+      {
+        "id": "finalAttackRate",
+        "label": "Final attack rate (cumulative removed)",
+        "unit": "%",
+        "description": "Final percentage of the normalized population passing through the infected compartment by week 30."
+      }
+    ]
+  },
+  "simulatorCode": "function simulate(params) { var g = Math.max(0.1, Math.min(0.99, Number(params.g))); var im = Math.max(1, Math.min(1000000, Number(params.i_m))); var T = Math.max(0, Math.min(30, Number(params.T))); var st = Math.max(1, Math.min(50, Number(params.s_t))); var gBeInc = Math.max(0.1, Math.min(0.99, Number(params.g_be_inc))); var imBeInc = Math.max(1, Math.min(1000000, Number(params.im_be_inc))); var n = 301; var tMin = 0; var tMax = 30; var dtGrid = (tMax - tMin) / (n - 1); var rate = st / 10; var x = new Array(n); for (var k = 0; k < n; k++) { x[k] = Number((tMin + k * dtGrid).toFixed(4)); } function runSIR(gVal, imVal, TVal) { var iPeakNorm = 1 - gVal + gVal * Math.log(gVal); if (!(iPeakNorm > 1e-8)) { iPeakNorm = 1e-8; } var scale = imVal / iPeakNorm; var sArr = new Array(n); var iArr = new Array(n); var rArr = new Array(n); function rk4Step(s, i, r, h) { var si1 = s * i; var k1s = -si1; var k1i = si1 - gVal * i; var k1r = gVal * i; var s2 = s + 0.5 * h * k1s; var i2 = i + 0.5 * h * k1i; var si2 = s2 * i2; var k2s = -si2; var k2i = si2 - gVal * i2; var k2r = gVal * i2; var s3 = s + 0.5 * h * k2s; var i3 = i + 0.5 * h * k2i; var si3 = s3 * i3; var k3s = -si3; var k3i = si3 - gVal * i3; var k3r = gVal * i3; var s4 = s + h * k3s; var i4 = i + h * k3i; var si4 = s4 * i4; var k4s = -si4; var k4i = si4 - gVal * i4; var k4r = gVal * i4; var sn = s + (h / 6) * (k1s + 2 * k2s + 2 * k3s + k4s); var inx = i + (h / 6) * (k1i + 2 * k2i + 2 * k3i + k4i); var rn = r + (h / 6) * (k1r + 2 * k2r + 2 * k3r + k4r); if (sn < 0) sn = 0; if (sn > 1) sn = 1; if (inx < 0) inx = 0; if (inx > 1) inx = 1; if (rn < 0) rn = 0; if (rn > 1) rn = 1; return [sn, inx, rn]; } function integrate(s, i, r, dtau) { var steps = Math.max(1, Math.ceil(Math.abs(dtau) / 0.02)); if (steps > 200) steps = 200; var h = dtau / steps; var curS = s; var curI = i; var curR = r; for (var m = 0; m < steps; m++) { var nxt = rk4Step(curS, curI, curR, h); curS = nxt[0]; curI = nxt[1]; curR = nxt[2]; } return [curS, curI, curR]; } var idxPeak = Math.round((TVal - tMin) / dtGrid); if (idxPeak < 0) idxPeak = 0; if (idxPeak >= n) idxPeak = n - 1; var tau0 = (x[idxPeak] - TVal) * rate; var st0 = integrate(gVal, iPeakNorm, 1 - gVal - iPeakNorm, tau0); sArr[idxPeak] = st0[0]; iArr[idxPeak] = st0[1]; rArr[idxPeak] = st0[2]; var dtauGrid = dtGrid * rate; for (var f = idxPeak + 1; f < n; f++) { var nf = integrate(sArr[f - 1], iArr[f - 1], rArr[f - 1], dtauGrid); sArr[f] = nf[0]; iArr[f] = nf[1]; rArr[f] = nf[2]; } for (var b = idxPeak - 1; b >= 0; b--) { var nb = integrate(sArr[b + 1], iArr[b + 1], rArr[b + 1], -dtauGrid); sArr[b] = nb[0]; iArr[b] = nb[1]; rArr[b] = nb[2]; } var maxI = -1; var maxIdx = 0; for (var j = 0; j < n; j++) { var val = iArr[j] * scale; if (val > maxI) { maxI = val; maxIdx = j; } } var sAtPeak = sArr[maxIdx] > 1e-6 ? sArr[maxIdx] : gVal; return { s: sArr, i: iArr, r: rArr, scale: scale, maxI: maxI, maxIdx: maxIdx, r0: 1 / sAtPeak }; } var beFatal = runSIR(g, im, T); var beInc = runSIR(gBeInc, imBeInc, 14.0); var nlFatal = runSIR(0.5009, 156.72, 14.1); var deFatal = runSIR(0.6109, 226.51, 15.1); var itFatal = runSIR(0.3734, 785.39, 12.8); var nlInc = runSIR(0.5149, 1143.25, 13.8); var deInc = runSIR(0.5483, 5383.26, 12.9); var itInc = runSIR(0.4006, 5560.3, 12.3); var incidence = new Array(n); var newInfections = new Array(n); var removals = new Array(n); var belgiumIncidence = new Array(n); for (var j = 0; j < n; j++) { incidence[j] = Number((beFatal.i[j] * beFatal.scale).toFixed(4)); newInfections[j] = Number((beFatal.s[j] * beFatal.i[j] * beFatal.scale).toFixed(4)); removals[j] = Number((g * beFatal.i[j] * beFatal.scale).toFixed(4)); belgiumIncidence[j] = Number((beInc.i[j] * beInc.scale).toFixed(4)); } return { x: x, series: { incidence: incidence, newInfections: newInfections, removals: removals, belgiumIncidence: belgiumIncidence }, metrics: { r0: Number(beFatal.r0.toFixed(4)), r0NlFatal: Number(nlFatal.r0.toFixed(4)), r0DeFatal: Number(deFatal.r0.toFixed(4)), r0ItFatal: Number(itFatal.r0.toFixed(4)), peakValue: Number(beFatal.maxI.toFixed(2)), r0BeInc: Number(beInc.r0.toFixed(4)), r0NlInc: Number(nlInc.r0.toFixed(4)), r0DeInc: Number(deInc.r0.toFixed(4)), r0ItInc: Number(itInc.r0.toFixed(4)), peakValueBeInc: Number(beInc.maxI.toFixed(2)), peakTime: Number(x[beFatal.maxIdx].toFixed(2)), finalAttackRate: Number((beFatal.r[n - 1] * 100).toFixed(2)) } }; }",
+  "verification": {
+    "rows": [
+      {
+        "claimId": "c1",
+        "label": "Belgium case fatality basic reproduction number (R0)",
+        "paperValue": 1.3549,
+        "simValue": 1.355,
+        "unit": "dimensionless",
+        "tolerancePct": 1,
+        "errorPct": 0.0073806184958291375,
+        "pass": true,
+        "page": 11,
+        "quote": "Belgium 0.7380 1.3549 14.8 313.97",
+        "metricId": "r0"
+      },
+      {
+        "claimId": "c2",
+        "label": "Netherlands case fatality basic reproduction number (R0)",
+        "paperValue": 1.9962,
+        "simValue": 1.9964,
+        "unit": "dimensionless",
+        "tolerancePct": 1,
+        "errorPct": 0.010019036168719466,
+        "pass": true,
+        "page": 11,
+        "quote": "Netherlands 0.5009 1.9962 14.1 156.72",
+        "metricId": "r0NlFatal"
+      },
+      {
+        "claimId": "c3",
+        "label": "Germany case fatality basic reproduction number (R0)",
+        "paperValue": 1.637,
+        "simValue": 1.6369,
+        "unit": "dimensionless",
+        "tolerancePct": 1,
+        "errorPct": 0.006108735491752535,
+        "pass": true,
+        "page": 11,
+        "quote": "Germany 0.6109 1.6370 15.1 226.51",
+        "metricId": "r0DeFatal"
+      },
+      {
+        "claimId": "c4",
+        "label": "Italy case fatality basic reproduction number (R0)",
+        "paperValue": 2.676,
+        "simValue": 2.6781,
+        "unit": "dimensionless",
+        "tolerancePct": 1,
+        "errorPct": 0.0784753363228696,
+        "pass": true,
+        "page": 11,
+        "quote": "Italy 0.3734 2.6760 12.8 785.39",
+        "metricId": "r0ItFatal"
+      },
+      {
+        "claimId": "c5",
+        "label": "Belgium case fatality peak value (i_m)",
+        "paperValue": 313.97,
+        "simValue": 313.97,
+        "unit": "deaths/day",
+        "tolerancePct": 1,
+        "errorPct": 0,
+        "pass": true,
+        "page": 11,
+        "quote": "Belgium 0.7380 1.3549 14.8 313.97",
+        "metricId": "peakValue"
+      },
+      {
+        "claimId": "c6",
+        "label": "Belgium incidence basic reproduction number (R0)",
+        "paperValue": 1.8183,
+        "simValue": 1.8182,
+        "unit": "dimensionless",
+        "tolerancePct": 1,
+        "errorPct": 0.005499642523235384,
+        "pass": true,
+        "page": 12,
+        "quote": "Belgium 0.5500 1.8183 14.0 1499.59",
+        "metricId": "r0BeInc"
+      },
+      {
+        "claimId": "c7",
+        "label": "Netherlands incidence basic reproduction number (R0)",
+        "paperValue": 1.942,
+        "simValue": 1.9421,
+        "unit": "dimensionless",
+        "tolerancePct": 1,
+        "errorPct": 0.00514933058702312,
+        "pass": true,
+        "page": 12,
+        "quote": "Netherlands 0.5149 1.9420 13.8 1143.25",
+        "metricId": "r0NlInc"
+      },
+      {
+        "claimId": "c8",
+        "label": "Germany incidence basic reproduction number (R0)",
+        "paperValue": 1.8237,
+        "simValue": 1.8238,
+        "unit": "dimensionless",
+        "tolerancePct": 1,
+        "errorPct": 0.005483358008443767,
+        "pass": true,
+        "page": 12,
+        "quote": "Germany 0.5483 1.8237 12.9 5383.26",
+        "metricId": "r0DeInc"
+      },
+      {
+        "claimId": "c9",
+        "label": "Italy incidence basic reproduction number (R0)",
+        "paperValue": 2.4961,
+        "simValue": 2.4963,
+        "unit": "dimensionless",
+        "tolerancePct": 1,
+        "errorPct": 0.008012499499217899,
+        "pass": true,
+        "page": 12,
+        "quote": "Italy 0.4006 2.4961 12.3 5560.30",
+        "metricId": "r0ItInc"
+      },
+      {
+        "claimId": "c10",
+        "label": "Belgium incidence peak value (i_m)",
+        "paperValue": 1499.59,
+        "simValue": 1499.59,
+        "unit": "cases/day",
+        "tolerancePct": 1,
+        "errorPct": 0,
+        "pass": true,
+        "page": 12,
+        "quote": "Belgium 0.5500 1.8183 14.0 1499.59",
+        "metricId": "peakValueBeInc"
+      }
+    ],
+    "passedCount": 10,
+    "total": 10,
+    "attempts": 2,
+    "generatedAt": "2027-01-01T12:24:02.108Z"
+  },
+  "createdAt": "2027-01-01T12:24:02.108Z"
+}

@@ -1,0 +1,366 @@
+{
+  "id": "arxiv-2301-04355",
+  "sourceType": "arxiv",
+  "arxivId": "2301.04355",
+  "extraction": {
+    "title": "SIR-MODEL FOR HOUSEHOLDS",
+    "authors": [
+      "Philipp Dönges",
+      "Thomas Götz",
+      "Nataliia Kruchinina",
+      "Tyll Krüger",
+      "Karol Niedzielewski",
+      "Viola Priesemann",
+      "Moritz Schäfer"
+    ],
+    "year": 2025,
+    "abstract": "Households play an important role in disease dynamics. Many infections happening there due to the close contact, while mitigation measures mainly target the transmission between households. Therefore, one can see households as boosting the transmission depending on household size. To study the effect of household size and size distribution, we differentiated the within and between household reproduction rate. There are basically no preventive measures, and thus the close contacts can boost the spread. We explicitly incorporated that typically only a fraction of all household members are infected. Thus, viewing the infection of a household of a given size as a splitting process generating a new, small fully infected sub-household and a remaining still susceptible sub-household we derive a compartmental ODE-model for the dynamics of the sub-households. In this setting, the basic reproduction number as well as prevalence and the peak of an infection wave in a population with given households size distribution can be computed analytically. We compare numerical simulation results of this novel household-ODE model with results from an agent-based model using data for realistic household size distributions of different countries. We find good agreement of both models showing the catalytic effect of large households on the overall disease dynamics.",
+    "summary": "This paper extends the classic SIR epidemic model to account for household structure by splitting households into newly infected and remaining susceptible sub-households of size k = 1 to K. It differentiates between within-household transmission (modeled via an in-household attack rate a) and between-household transmission (modeled via an out-household reproduction number R*), deriving analytical formulas for the basic reproduction number, final prevalence, and epidemic peak. Comparing ODE simulations against an agent-based model using census data from Bangladesh, Germany, and Poland shows good agreement and highlights how larger households amplify epidemic spread.",
+    "focusArea": "science",
+    "isSimulatable": true,
+    "notSimulatableReason": "",
+    "modelDescription": "Compartmental ODE model (2.2a)-(2.2c) for susceptible (S_k), infected (I_k), and recovered (R_k) sub-households of size k = 1, ..., K with conserved total population N = sum_{k=1}^K k(S_k + I_k + R_k). Equations: S_k' = Y[-k S_k + sum_{j=k+1}^K j S_j b_{j,j-k}], I_k' = -gamma_k I_k + Y sum_{j=k}^K j S_j b_{j,k}, R_k' = gamma_k I_k, where total force of infection Y = (1/N) sum_{k=1}^K beta_k k I_k and beta_k = R* gamma_k. In-household infections follow a binomial distribution b_{j,k} = C(j-1, k-1) a^{k-1} (1-a)^{j-k} with expected size E_j = a(j-1) + 1. Recovery rate scaling gamma_k = gamma_1 / eta_k covers simultaneous (eta_k = 1), sequential (eta_k = k), and parallel (eta_k = theta_k = sum_{i=1}^k 1/i) cases. Basic reproduction number R = R*[1 + a(mu_2/mu_1 - 1)]. An extended quarantine model (7.1a)-(7.1d) adds compartments Q_k with Q_k' = q_k I_k - gamma_k Q_k.",
+    "claims": [
+      {
+        "id": "c1",
+        "label": "Bangladesh relative prevalence increase vs Germany at R* ~ 1",
+        "value": 50,
+        "unit": "%",
+        "page": 11,
+        "quote": "For moderate out–household reproduction number R∗ ≃ 1, Bangladesh, with an average household size µ1 = 4.4, faces a relative prevalence being approx. 50% higher than Germany",
+        "tolerancePct": 15
+      },
+      {
+        "id": "c2",
+        "label": "Epidemic peak timing lead in Bangladesh vs Germany at R* = 1.1",
+        "value": 60,
+        "unit": "days",
+        "page": 12,
+        "quote": "The peak of the wave occurs in Bangladesh 60 days earlier and affects almost double the number of individuals compared to Germany.",
+        "tolerancePct": 15
+      },
+      {
+        "id": "c3",
+        "label": "Best-fit in-household attack rate lower bound (Poland vs ABM)",
+        "value": 0.16,
+        "unit": "probability",
+        "page": 13,
+        "quote": "Best agreement can be seen for in–household attack rate a in the range between 0.16 and 0.20.",
+        "tolerancePct": 5
+      },
+      {
+        "id": "c4",
+        "label": "Best-fit in-household attack rate upper bound (Poland vs ABM)",
+        "value": 0.2,
+        "unit": "probability",
+        "page": 13,
+        "quote": "Best agreement can be seen for in–household attack rate a in the range between 0.16 and 0.20.",
+        "tolerancePct": 5
+      }
+    ],
+    "parameters": [
+      {
+        "id": "p_Rstar_fig21",
+        "label": "Out-household reproduction number (Fig 2.1)",
+        "symbol": "R*",
+        "value": 1.33,
+        "unit": "dimensionless",
+        "description": "Out-household reproduction number assumed constant independent of household size in the Figure 2.1 comparison.",
+        "page": 4,
+        "quote": "The out–household reproduction number is assumed to be R∗ = 1.33,"
+      },
+      {
+        "id": "p_a_fig21",
+        "label": "In-household attack rate (Fig 2.1)",
+        "symbol": "a",
+        "value": 0.2,
+        "unit": "probability",
+        "description": "Probability that each remaining susceptible household member gets infected by a primary case in Figure 2.1.",
+        "page": 4,
+        "quote": "in–household attack rate equals a = 0.2"
+      },
+      {
+        "id": "p_gamma1",
+        "label": "Individual recovery rate",
+        "symbol": "gamma_1",
+        "value": 0.1,
+        "unit": "1/day",
+        "description": "Recovery rate for a single infected individual, corresponding to a mean recovery time of 10 days.",
+        "page": 4,
+        "quote": "and the recovery rate γ1 for an infected individual equals 0.1."
+      },
+      {
+        "id": "p_K_fig21",
+        "label": "Maximal household size (Fig 2.1)",
+        "symbol": "K",
+        "value": 6,
+        "unit": "persons",
+        "description": "Maximum household size in the uniform population distribution used for Figure 2.1.",
+        "page": 3,
+        "quote": "maximal household size K = 6."
+      },
+      {
+        "id": "p_a_countries",
+        "label": "In-household attack rate (country simulations)",
+        "symbol": "a",
+        "value": 0.25,
+        "unit": "probability",
+        "description": "In-household attack rate chosen for comparing Bangladesh, Germany, and Poland in Section 6.",
+        "page": 11,
+        "quote": "and the in–household attack is chosen as a = 0.25."
+      },
+      {
+        "id": "p_Rstar_fig63",
+        "label": "Out-household reproduction number (Fig 6.3)",
+        "symbol": "R*",
+        "value": 1.1,
+        "unit": "dimensionless",
+        "description": "Moderate out-household reproduction number used for the single epidemic wave comparison in Figure 6.3.",
+        "page": 12,
+        "quote": "for moderate out–household reproduction number R∗ = 1.1 and in–household attack rate a = 0.25."
+      },
+      {
+        "id": "p_N",
+        "label": "Total population size",
+        "symbol": "N",
+        "value": 1000000,
+        "unit": "persons",
+        "description": "Scaled sample population size used for country household distributions in Table 6.1.",
+        "page": 11,
+        "quote": "The sample is based on a scaled population of 1 000 000."
+      },
+      {
+        "id": "p_I1_0",
+        "label": "Initial infected single households",
+        "symbol": "I_1(0)",
+        "value": 100,
+        "unit": "households",
+        "description": "Initial number of infected single-person households in Section 6 simulations.",
+        "page": 11,
+        "quote": "As initial condition for our simulation we assume 100 infected single households."
+      },
+      {
+        "id": "p_mu1_bgd",
+        "label": "Average household size (Bangladesh)",
+        "symbol": "mu_1",
+        "value": 4.4,
+        "unit": "persons",
+        "description": "First moment of the household size distribution for Bangladesh (2011 UN data).",
+        "page": 11,
+        "quote": "Bangladesh, with an average household size µ1 = 4.4,"
+      },
+      {
+        "id": "p_mu1_ger",
+        "label": "Average household size (Germany)",
+        "symbol": "mu_1",
+        "value": 2.1,
+        "unit": "persons",
+        "description": "First moment of the household size distribution for Germany (2011 UN data).",
+        "page": 12,
+        "quote": "size of µ1 = 2.1 persons."
+      }
+    ]
+  },
+  "manifest": {
+    "chartTitle": "Household SIR Epidemic Wave: Bangladesh vs Germany",
+    "xLabel": "Time",
+    "xUnit": "days",
+    "explanation": "This interactive simulator implements the household-splitting compartmental SIR ODE model (Eqs. 2.2a-2.2c) to compare epidemic dynamics between Bangladesh (average household size 4.4) and Germany (average household size 2.1). Solid curves show the percentage of the population currently infected and the cumulative recovered (prevalence) over a 350-day wave starting from 100 infected single-person households. The default out-household reproduction number R* = 1.1 reproduces the Fig. 6.3 wave where Bangladesh peaks roughly 60 days earlier than Germany, while the c1 metric evaluates the same ODE model at R* = 1.0 to verify Bangladesh's ~50% higher final prevalence. Try pushing the in-household attack rate a higher or lowering R* below 1.0 to see how large households sustain and amplify outbreaks even when between-household transmission alone would die out.",
+    "controls": [
+      {
+        "id": "Rstar",
+        "label": "Out-household reproduction number",
+        "symbol": "R*",
+        "unit": "dimensionless",
+        "min": 0.5,
+        "max": 2.5,
+        "step": 0.05,
+        "defaultValue": 1.1,
+        "paperValue": 1.1,
+        "description": "Average number of between-household infections generated by a single infected individual."
+      },
+      {
+        "id": "a",
+        "label": "In-household attack rate",
+        "symbol": "a",
+        "unit": "probability",
+        "min": 0,
+        "max": 0.8,
+        "step": 0.01,
+        "defaultValue": 0.25,
+        "paperValue": 0.25,
+        "description": "Probability that each remaining susceptible household member is infected by the primary case."
+      },
+      {
+        "id": "gamma1",
+        "label": "Individual recovery rate",
+        "symbol": "gamma_1",
+        "unit": "1/day",
+        "min": 0.03,
+        "max": 0.3,
+        "step": 0.01,
+        "defaultValue": 0.1,
+        "paperValue": 0.1,
+        "description": "Recovery rate for a single infected individual (inverse of mean infectious period)."
+      },
+      {
+        "id": "I1_0",
+        "label": "Initial infected single households",
+        "symbol": "I_1(0)",
+        "unit": "households",
+        "min": 10,
+        "max": 5000,
+        "step": 10,
+        "defaultValue": 100,
+        "paperValue": 100,
+        "description": "Initial number of infected one-person households at day 0."
+      },
+      {
+        "id": "N",
+        "label": "Total population size",
+        "symbol": "N",
+        "unit": "persons",
+        "min": 100000,
+        "max": 5000000,
+        "step": 50000,
+        "defaultValue": 1000000,
+        "paperValue": 1000000,
+        "description": "Scaled total population size conserved throughout the simulation."
+      }
+    ],
+    "series": [
+      {
+        "id": "bgdInfected",
+        "label": "Bangladesh Infected",
+        "unit": "%",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "gerInfected",
+        "label": "Germany Infected",
+        "unit": "%",
+        "color": "#38bdf8"
+      },
+      {
+        "id": "bgdRecovered",
+        "label": "Bangladesh Prevalence (Recovered)",
+        "unit": "%",
+        "color": "#f472b6"
+      },
+      {
+        "id": "gerRecovered",
+        "label": "Germany Prevalence (Recovered)",
+        "unit": "%",
+        "color": "#2dd4bf"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "relPrevalenceIncrease",
+        "label": "Bangladesh vs Germany relative prevalence increase (at R* = 1)",
+        "unit": "%",
+        "description": "Percentage increase in final cumulative prevalence in Bangladesh relative to Germany computed by running the household ODE model at R* = 1.0 over 600 days with the current attack rate and recovery rate.",
+        "claimId": "c1"
+      },
+      {
+        "id": "peakTimingLead",
+        "label": "Epidemic peak timing lead (Bangladesh vs Germany)",
+        "unit": "days",
+        "description": "Number of days earlier that the active infection peak occurs in Bangladesh compared to Germany at the current R*.",
+        "claimId": "c2"
+      },
+      {
+        "id": "relPrevalenceAtCurrentRstar",
+        "label": "Relative prevalence increase (current R*)",
+        "unit": "%",
+        "description": "Percentage increase in cumulative prevalence in Bangladesh relative to Germany at the end of the plotted 350-day wave for the current R* slider value."
+      },
+      {
+        "id": "bgdR0",
+        "label": "Effective household R0 (Bangladesh)",
+        "unit": "dimensionless",
+        "description": "Analytical basic reproduction number R = R*[1 + a(mu2/mu1 - 1)] for the Bangladesh household distribution."
+      },
+      {
+        "id": "gerR0",
+        "label": "Effective household R0 (Germany)",
+        "unit": "dimensionless",
+        "description": "Analytical basic reproduction number R = R*[1 + a(mu2/mu1 - 1)] for the Germany household distribution."
+      },
+      {
+        "id": "bgdPeakPct",
+        "label": "Bangladesh peak infected share",
+        "unit": "%",
+        "description": "Maximum fraction of the Bangladesh population simultaneously infected during the wave."
+      },
+      {
+        "id": "gerPeakPct",
+        "label": "Germany peak infected share",
+        "unit": "%",
+        "description": "Maximum fraction of the Germany population simultaneously infected during the wave."
+      }
+    ]
+  },
+  "simulatorCode": "function simulate(params) { var Rstar = Math.max(0.01, Number(params.Rstar)); var a = Math.min(1, Math.max(0, Number(params.a))); var gamma1 = Math.max(0.005, Number(params.gamma1)); var I1_0 = Math.max(1, Number(params.I1_0)); var N = Math.max(1000, Number(params.N)); var bgdDist = [0.03, 0.10, 0.18, 0.25, 0.19, 0.12, 0.07, 0.06]; var gerDist = [0.39, 0.34, 0.13, 0.09, 0.03, 0.02]; function choose(n, r) { if (r < 0 || r > n) return 0; if (r === 0 || r === n) return 1; var res = 1; for (var i = 1; i <= r; i++) { res = res * (n - r + i) / i; } return res; } function runCountry(dist, rStarVal, tMax, dt, recordSeries) { var K = dist.length; var mu1 = 0; var mu2 = 0; for (var i = 0; i < K; i++) { var sz = i + 1; mu1 += sz * dist[i]; mu2 += sz * sz * dist[i]; } var R0 = rStarVal * (1 + a * (mu2 / mu1 - 1)); var b = []; for (var j = 1; j <= K; j++) { b[j] = []; for (var k = 1; k <= j; k++) { b[j][k] = choose(j - 1, k - 1) * Math.pow(a, k - 1) * Math.pow(1 - a, j - k); } } var H = N / mu1; var S = new Array(K); var I = new Array(K); var R = new Array(K); var gamma = new Array(K); var beta = new Array(K); for (var idx = 0; idx < K; idx++) { S[idx] = H * dist[idx]; I[idx] = 0; R[idx] = 0; gamma[idx] = gamma1; beta[idx] = rStarVal * gamma[idx]; } var initI = Math.min(I1_0, S[0] * 0.99); S[0] -= initI; I[0] += initI; function deriv(sArr, iArr) { var Y = 0; for (var m = 1; m <= K; m++) { Y += beta[m - 1] * m * iArr[m - 1]; } Y /= N; var dS = new Array(K); var dI = new Array(K); var dR = new Array(K); for (var k = 1; k <= K; k++) { var gainS = 0; for (var j = k + 1; j <= K; j++) { gainS += j * sArr[j - 1] * b[j][j - k]; } dS[k - 1] = Y * (-k * sArr[k - 1] + gainS); var gainI = 0; for (var j2 = k; j2 <= K; j2++) { gainI += j2 * sArr[j2 - 1] * b[j2][k]; } dI[k - 1] = -gamma[k - 1] * iArr[k - 1] + Y * gainI; dR[k - 1] = gamma[k - 1] * iArr[k - 1]; } return [dS, dI, dR]; } var stepsPerDay = Math.round(1 / dt); var infSeries = []; var recSeries = []; var peakInf = -1; var peakDay = 0; var finalRec = 0; for (var day = 0; day <= tMax; day++) { var totI = 0; var totR = 0; for (var c = 0; c < K; c++) { totI += (c + 1) * I[c]; totR += (c + 1) * R[c]; } var pctI = Math.max(0, Math.min(100, (totI / N) * 100)); var pctR = Math.max(0, Math.min(100, (totR / N) * 100)); if (recordSeries) { infSeries.push(pctI); recSeries.push(pctR); } finalRec = pctR; if (pctI > peakInf) { peakInf = pctI; peakDay = day; } if (day < tMax) { for (var st = 0; st < stepsPerDay; st++) { var k1 = deriv(S, I); var S2 = new Array(K); var I2 = new Array(K); for (var q = 0; q < K; q++) { S2[q] = Math.max(0, S[q] + 0.5 * dt * k1[0][q]); I2[q] = Math.max(0, I[q] + 0.5 * dt * k1[1][q]); } var k2 = deriv(S2, I2); var S3 = new Array(K); var I3 = new Array(K); for (var q2 = 0; q2 < K; q2++) { S3[q2] = Math.max(0, S[q2] + 0.5 * dt * k2[0][q2]); I3[q2] = Math.max(0, I[q2] + 0.5 * dt * k2[1][q2]); } var k3 = deriv(S3, I3); var S4 = new Array(K); var I4 = new Array(K); for (var q3 = 0; q3 < K; q3++) { S4[q3] = Math.max(0, S[q3] + dt * k3[0][q3]); I4[q3] = Math.max(0, I[q3] + dt * k3[1][q3]); } var k4 = deriv(S4, I4); for (var q4 = 0; q4 < K; q4++) { S[q4] = Math.max(0, S[q4] + (dt / 6) * (k1[0][q4] + 2 * k2[0][q4] + 2 * k3[0][q4] + k4[0][q4])); I[q4] = Math.max(0, I[q4] + (dt / 6) * (k1[1][q4] + 2 * k2[1][q4] + 2 * k3[1][q4] + k4[1][q4])); R[q4] = Math.max(0, R[q4] + (dt / 6) * (k1[2][q4] + 2 * k2[2][q4] + 2 * k3[2][q4] + k4[2][q4])); } } } } return { inf: infSeries, rec: recSeries, peakInf: peakInf, peakDay: peakDay, finalRec: finalRec, R0: R0 }; } var tMaxPlot = 350; var x = []; for (var t = 0; t <= tMaxPlot; t++) { x.push(t); } var bgd = runCountry(bgdDist, Rstar, tMaxPlot, 0.25, true); var ger = runCountry(gerDist, Rstar, tMaxPlot, 0.25, true); var bgdR1 = runCountry(bgdDist, 1.0, 600, 0.5, false); var gerR1 = runCountry(gerDist, 1.0, 600, 0.5, false); var relPrevR1 = gerR1.finalRec > 1e-6 ? ((bgdR1.finalRec - gerR1.finalRec) / gerR1.finalRec) * 100 : 0; var relPrevCur = ger.finalRec > 1e-6 ? ((bgd.finalRec - ger.finalRec) / ger.finalRec) * 100 : 0; var leadDays = ger.peakDay - bgd.peakDay; return { x: x, series: { bgdInfected: bgd.inf, gerInfected: ger.inf, bgdRecovered: bgd.rec, gerRecovered: ger.rec }, metrics: { relPrevalenceIncrease: relPrevR1, peakTimingLead: leadDays, relPrevalenceAtCurrentRstar: relPrevCur, bgdR0: bgd.R0, gerR0: ger.R0, bgdPeakPct: bgd.peakInf, gerPeakPct: ger.peakInf } }; }",
+  "verification": {
+    "rows": [
+      {
+        "claimId": "c1",
+        "label": "Bangladesh relative prevalence increase vs Germany at R* ~ 1",
+        "paperValue": 50,
+        "simValue": 45.48223856173774,
+        "unit": "%",
+        "tolerancePct": 15,
+        "errorPct": 9.035522876524524,
+        "pass": true,
+        "page": 11,
+        "quote": "For moderate out–household reproduction number R∗ ≃ 1, Bangladesh, with an average household size µ1 = 4.4, faces a relative prevalence being approx. 50% higher than Germany",
+        "metricId": "relPrevalenceIncrease"
+      },
+      {
+        "claimId": "c2",
+        "label": "Epidemic peak timing lead in Bangladesh vs Germany at R* = 1.1",
+        "paperValue": 60,
+        "simValue": 62,
+        "unit": "days",
+        "tolerancePct": 15,
+        "errorPct": 3.3333333333333335,
+        "pass": true,
+        "page": 12,
+        "quote": "The peak of the wave occurs in Bangladesh 60 days earlier and affects almost double the number of individuals compared to Germany.",
+        "metricId": "peakTimingLead"
+      },
+      {
+        "claimId": "c3",
+        "label": "Best-fit in-household attack rate lower bound (Poland vs ABM)",
+        "paperValue": 0.16,
+        "simValue": null,
+        "unit": "probability",
+        "tolerancePct": 5,
+        "errorPct": null,
+        "pass": false,
+        "page": 13,
+        "quote": "Best agreement can be seen for in–household attack rate a in the range between 0.16 and 0.20.",
+        "metricId": ""
+      },
+      {
+        "claimId": "c4",
+        "label": "Best-fit in-household attack rate upper bound (Poland vs ABM)",
+        "paperValue": 0.2,
+        "simValue": null,
+        "unit": "probability",
+        "tolerancePct": 5,
+        "errorPct": null,
+        "pass": false,
+        "page": 13,
+        "quote": "Best agreement can be seen for in–household attack rate a in the range between 0.16 and 0.20.",
+        "metricId": ""
+      }
+    ],
+    "passedCount": 2,
+    "total": 4,
+    "attempts": 2,
+    "generatedAt": "2027-01-01T12:29:10.077Z"
+  },
+  "createdAt": "2027-01-01T12:29:10.077Z"
+}
