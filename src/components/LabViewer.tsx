@@ -332,7 +332,9 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
               )}
             >
               <ShieldCheck className="h-3.5 w-3.5" />
-              Reproduces {verification.passedCount}/{verification.total} reported claims
+              {lab.extraction.labKind === "explorer"
+                ? `${verification.passedCount}/${verification.total} reported values verified`
+                : `Reproduces ${verification.passedCount}/${verification.total} reported claims`}
             </span>
           )}
         </div>
