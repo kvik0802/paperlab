@@ -249,7 +249,10 @@ export async function POST(request: Request) {
         total: best.bundle.verification?.total ?? 0,
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
+      const raw = err instanceof Error ? err.message : String(err);
+      const message = /429|requests per day|rate limit/i.test(raw)
+        ? "The free-tier daily API limit was reached for this model. The lab generation could not finish — please explore a gallery lab meanwhile, or try again after the daily reset (midnight Pacific). Finished labs are cached and always available."
+        : raw;
       send({ stage: "error", message });
     } finally {
       close();

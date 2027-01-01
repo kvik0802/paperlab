@@ -33,6 +33,31 @@ const FOCUS_LABEL: Record<string, string> = {
   open: "Open build",
 };
 
+/** Number that tween-animates to its target instead of jumping. */
+function AnimatedNumber({ value }: { value: number }) {
+  const [display, setDisplay] = useState(value);
+  const fromRef = useRef(value);
+  useEffect(() => {
+    const from = fromRef.current;
+    const to = value;
+    if (from === to) return;
+    const start = performance.now();
+    const dur = 350;
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = from + (to - from) * eased;
+      fromRef.current = cur;
+      setDisplay(cur);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{formatNumber(display, 4)}</>;
+}
+
 export function LabViewer({ lab }: { lab: LabBundle }) {
   const { run, frame } = useSimulator();
   const manifest = lab.manifest;
@@ -467,40 +492,6 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
                   primaryLabel={cfActive ? "counterfactual" : undefined}
                   playheadX={playhead.x}
                 />
-                {/* Animated playback / scrubber */}
-                <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (playing) {
-                        setPlaying(false);
-                      } else {
-                        if (playFrac >= 1) setPlayFrac(0);
-                        setPlaying(true);
-                      }
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-teal-300 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-teal-200"
-                  >
-                    {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                    {playing ? "Pause" : "Animate"}
-                  </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1000}
-                    value={Math.round(playFrac * 1000)}
-                    onChange={(e) => {
-                      setPlaying(false);
-                      setPlayFrac(Number(e.target.value) / 1000);
-                    }}
-                    className="min-w-0 flex-1 accent-amber-400"
-                    aria-label="Time scrubber"
-                  />
-                  <span className="font-mono text-xs text-zinc-300">
-                    {manifest.xLabel} = {playhead.x !== null ? formatNumber(playhead.x, 3) : "—"}
-                    {manifest.xUnit ? ` ${manifest.xUnit}` : ""}
-                  </span>
-                </div>
                 {chartPrimary && (
                   <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
                     {manifest.series.map((s) => {
@@ -518,7 +509,44 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
                 )}
               </>
             )}
-            {vizTab === "phase" && <PhasePlot manifest={manifest} output={chartPrimary} />}
+            {vizTab === "phase" && (
+              <PhasePlot manifest={manifest} output={chartPrimary} playFrac={playFrac} />
+            )}
+            {vizTab !== "sweep" && (
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (playing) {
+                      setPlaying(false);
+                    } else {
+                      if (playFrac >= 1) setPlayFrac(0);
+                      setPlaying(true);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-teal-300 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-teal-200"
+                >
+                  {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                  {playing ? "Pause" : "Animate"}
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={1000}
+                  value={Math.round(playFrac * 1000)}
+                  onChange={(e) => {
+                    setPlaying(false);
+                    setPlayFrac(Number(e.target.value) / 1000);
+                  }}
+                  className="min-w-0 flex-1 accent-amber-400"
+                  aria-label="Time scrubber"
+                />
+                <span className="font-mono text-xs text-zinc-300">
+                  {manifest.xLabel} = {playhead.x !== null ? formatNumber(playhead.x, 3) : "—"}
+                  {manifest.xUnit ? ` ${manifest.xUnit}` : ""}
+                </span>
+              </div>
+            )}
             {vizTab === "sweep" && (
               <SweepExplorer
                 manifest={manifest}
@@ -550,7 +578,7 @@ export function LabViewer({ lab }: { lab: LabBundle }) {
                     >
                       <p className="text-xs text-zinc-500">{m.label}</p>
                       <p className="mt-1 font-mono text-xl text-zinc-50">
-                        {typeof v === "number" ? formatNumber(v, 4) : "—"}
+                        {typeof v === "number" ? <AnimatedNumber value={v} /> : "—"}
                         {m.unit ? <span className="ml-1 text-xs text-zinc-500">{m.unit}</span> : null}
                       </p>
                       {row ? (

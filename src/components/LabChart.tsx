@@ -128,7 +128,7 @@ export function LabChart({
                 strokeDasharray="6 4"
                 strokeOpacity={0.55}
                 dot={false}
-                isAnimationActive={false}
+                isAnimationActive animationDuration={400}
               />
             ))}
           {seriesDefs.map((s, i) => (
@@ -140,7 +140,7 @@ export function LabChart({
               stroke={s.color || PALETTE[i % PALETTE.length]}
               strokeWidth={2.5}
               dot={false}
-              isAnimationActive={false}
+              isAnimationActive animationDuration={400}
             />
           ))}
         </LineChart>

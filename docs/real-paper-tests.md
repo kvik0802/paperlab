@@ -49,6 +49,35 @@ Fixes applied after this test:
 - Build prompt: link a metric to every claim where possible.
 - Verification: 5% tolerance floor (transparent on receipt rows).
 
+## arXiv:0905.3728 — Extinction in Lotka-Volterra model (607KB)
+
+- Extract 59s: 12 claims, 4 parameters.
+- Build attempt 1 → verify fail → repair attempt 2 → verify fail →
+  repair attempt 3 crashed: `Unterminated string in JSON at
+  position 11264` (truncated Gemini output). Whole run errored.
+- **Fixes:** truncated/invalid JSON is now retryable; a crashed
+  attempt keeps the best lab instead of failing the run.
+
+## ⚠️ Free-tier daily quota (critical constraint)
+
+Helium free tier: **20 requests/day** (error: "limit: 20 requests per
+day on Free Tier. Please retry in 19h…", resets midnight Pacific).
+One paper generation ≈ 2–4 strong-model calls (extract + build +
+repairs), and retries/empty outputs also consume quota — so budget
+≈5–7 paper generations/day on Helium, and testing burns it fast.
+
+Mitigations implemented:
+
+- Daily-quota 429s fail fast (no pointless backoff retries).
+- On daily-quota error, extract/build/repair automatically fall back
+  to `gemini-3.5-flash-lite` (ask-the-lab model, ~4–6s/call).
+- Verified fallback end-to-end same day quota hit: synthetic SIR
+  paper → Flash-Lite extract (4 claims; Helium found 5) + build →
+  **4/4 reproduced, 86s total**.
+- Finished labs are cached on disk (`arxiv-<id>`), so judges/users
+  never re-spend quota on a paper that's already been generated.
+- UI shows a friendly quota message instead of a raw 429.
+
 ## Queue
 
 - arXiv:2301.04355 — SIR-Model for Households (740KB)

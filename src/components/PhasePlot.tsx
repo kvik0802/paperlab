@@ -5,6 +5,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceDot,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -23,9 +24,12 @@ const PALETTE = ["#2dd4bf", "#f59e0b", "#38bdf8", "#f472b6", "#a78bfa", "#34d399
 export function PhasePlot({
   manifest,
   output,
+  playFrac = 1,
 }: {
   manifest: LabManifest;
   output: SimulateOutput | null;
+  /** 0..1 time-playhead fraction; dot + trail follow it. */
+  playFrac?: number;
 }) {
   const available = useMemo(
     () =>
@@ -66,6 +70,13 @@ export function PhasePlot({
 
   const yIdx = manifest.series.findIndex((s) => s.id === ySeries.id);
   const stroke = ySeries.color || PALETTE[yIdx % PALETTE.length];
+
+  const headIdx =
+    data.length > 0
+      ? Math.max(0, Math.min(data.length - 1, Math.round(playFrac * (data.length - 1))))
+      : 0;
+  const head = data[headIdx];
+  const trail = data.slice(0, headIdx + 1);
 
   return (
     <div>
@@ -153,10 +164,34 @@ export function PhasePlot({
               dataKey="y"
               name={`${ySeries.label} vs ${xSeries.label}`}
               stroke={stroke}
-              strokeWidth={2.5}
+              strokeWidth={1.5}
+              strokeOpacity={0.35}
               dot={false}
               isAnimationActive={false}
             />
+            {trail.length > 1 && (
+              <Line
+                type="monotone"
+                data={trail}
+                dataKey="y"
+                name="elapsed"
+                stroke={stroke}
+                strokeWidth={3}
+                dot={false}
+                isAnimationActive={false}
+                legendType="none"
+              />
+            )}
+            {head && (
+              <ReferenceDot
+                x={head.x}
+                y={head.y}
+                r={6}
+                fill="#f59e0b"
+                stroke="#090d0c"
+                strokeWidth={2}
+              />
+            )}
           </LineChart>
         </ResponsiveContainer>
       </div>

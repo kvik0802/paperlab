@@ -57,7 +57,25 @@ async function createJson(params: Record<string, unknown>): Promise<unknown> {
     create(p: Record<string, unknown>): Promise<{ output_text?: string }>;
   };
   const started = Date.now();
-  const interaction = await interactions.create(params);
+  let interaction;
+  try {
+    interaction = await interactions.create(params);
+  } catch (err) {
+    // Strong-model daily quota (free tier: 20 req/day for Helium) —
+    // degrade gracefully to the fast model instead of failing the lab.
+    const msg = err instanceof Error ? err.message : String(err);
+    if (params.model === MODEL && /\b429\b|per day/i.test(msg)) {
+      console.log(
+        `[gemini] ${MODEL} daily quota hit — falling back to ${FAST_MODEL}`,
+      );
+      interaction = await interactions.create({
+        ...params,
+        model: FAST_MODEL,
+      });
+    } else {
+      throw err;
+    }
+  }
   const elapsed = Date.now() - started;
   const text = interaction.output_text;
   console.log(
@@ -91,6 +109,12 @@ async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
     } catch (err) {
       lastErr = err;
       const msg = err instanceof Error ? err.message : String(err);
+      // Daily-quota 429s ("20 requests per day... retry in 19h") never
+      // succeed on retry within this request — fail fast instead of
+      // burning minutes (and logged attempts) on backoff.
+      if (/requests per day|per day on free tier|retry in \d+h/i.test(msg)) {
+        throw err;
+      }
       const retryable =
         /\b(429|503|500)\b/.test(msg) ||
         /resource.?exhausted|overloaded|unavailable|no text output|truncated|invalid JSON/i.test(

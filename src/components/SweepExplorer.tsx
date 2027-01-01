@@ -239,7 +239,8 @@ export function SweepExplorer({
               strokeWidth={2.5}
               dot={{ r: 2.5, fill: "#2dd4bf" }}
               connectNulls={false}
-              isAnimationActive={false}
+              isAnimationActive
+              animationDuration={700}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -254,7 +255,7 @@ export function SweepExplorer({
             return (
               <div
                 key={i}
-                className="flex-1"
+                className="flex-1 transition-all duration-500"
                 style={{
                   backgroundColor:
                     p.m === null
